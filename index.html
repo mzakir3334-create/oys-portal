@@ -1,0 +1,38 @@
+<!-- portal/web – index.html – Sürüm 0.1.1 – 03.12.2026 – Hazırlayan: Mehmet Zakir -->
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OYS Portal</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; background: #fff; color: #222; }
+  fieldset { margin-bottom: 16px; } label { display: block; margin: 6px 0; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 6px; }
+  table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #bbb; padding: 4px; text-align: center; }
+  .hata { color: #b00020; } #sonuc { overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Öğretmen Portalı</h1>
+<form id="programFormu">
+  <fieldset><legend>Ders programım</legend>
+    <label>Portal ucu adresi <input id="uc" type="url" required></label>
+    <label>Öğretmen kodu <input id="kod" required></label>
+    <label>Kişisel anahtar <input id="anahtar" type="password" required autocomplete="new-password"></label>
+    <label><input id="goster" type="checkbox" style="width:auto"> Anahtarı göster</label>
+    <button>Programı göster</button>
+  </fieldset>
+</form>
+<div id="sonuc"></div>
+<form id="denemeFormu">
+  <fieldset><legend>Deneme formu</legend>
+    <label>Form kodu <input id="formKodu" required></label>
+    <label>Konu <input id="konu" required></label>
+    <label>Mesaj <textarea id="mesaj" rows="3"></textarea></label>
+    <button>Gönder</button> <span id="formSonuc"></span>
+  </fieldset>
+</form>
+<script src="app_portal.js"></script>
+</body>
+</html>

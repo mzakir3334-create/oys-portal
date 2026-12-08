@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!--
+  portal/web – talep.html – Sürüm 0.1.0 – 08.12.2026 – Hazırlayan: Mehmet Zakir
+  Öğretmen talep sayfası. ÜRETİLMİŞ DOSYA: elle değiştirmeyin; kaynak moduller/dp/ui/dp_talepEkrani.html,
+  üreten araclar/portal_talep_kopyala.py. Sunucu çağrıları app_talep.js ile portal ucuna gider.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --k:#d93025; --kz:#fce8e6; --m:#1a73e8; --mz:#e8f0fe; --c:#dadce0; --y:#202124; --g:#5f6368; --ust:#0b3d5c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--y); background:#f6f7f9; }
+  header { background:var(--ust); color:#fff; padding:12px 16px; }
+  header b { display:block; font-size:16px; } header span { font-size:13px; opacity:.85; }
+  main { max-width:720px; margin:0 auto; padding:16px; }
+  .kart { background:#fff; border:1px solid var(--c); border-radius:10px; padding:14px; margin-bottom:12px; }
+  h1 { font-size:18px; margin:0 0 4px; } .alt { color:var(--g); font-size:14px; }
+  .ipucu { font-size:14px; line-height:1.5; }
+  .renk { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; }
+  table { border-collapse:separate; border-spacing:4px; width:100%; table-layout:fixed; }
+  th { font-size:12px; color:var(--g); font-weight:600; padding:4px 0; }
+  th.gun { cursor:pointer; color:var(--ust); text-decoration:underline dotted; }
+  td.h { height:42px; border:1px solid var(--c); border-radius:6px; text-align:center; font-size:12px;
+         cursor:pointer; user-select:none; background:#fff; color:var(--g); }
+  td.h.K { background:var(--k); border-color:var(--k); color:#fff; font-weight:700; }
+  td.h.M { background:var(--m); border-color:var(--m); color:#fff; font-weight:700; }
+  td.h.S { background:#fbbc04; border-color:#f9ab00; color:#3c2f00; font-weight:700; font-size:11px; }
+  .sari { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .sari label { flex:1; min-width:140px; font-size:13px; }
+  .sari select { margin-top:4px; }
+  td.saat { font-size:12px; color:var(--g); text-align:right; padding-right:4px; width:44px; }
+  .ozet { font-size:14px; margin-top:8px; } .ozet div { margin:2px 0; }
+  label { font-size:14px; } select, textarea { font:inherit; width:100%; padding:8px; border:1px solid var(--c); border-radius:6px; }
+  textarea { height:60px; resize:vertical; }
+  .dugme { display:block; width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:var(--ust);
+           border:0; border-radius:8px; cursor:pointer; } .dugme:disabled { opacity:.5; }
+  .ikincil { background:#fff; color:var(--ust); border:1px solid var(--ust); font-size:14px; padding:10px; margin-top:8px; }
+  .mesaj { padding:10px 12px; border-radius:8px; font-size:14px; margin-bottom:12px; display:none; }
+  .mesaj.hata { display:block; background:var(--kz); color:#a50e0e; } .mesaj.tamam { display:block; background:#e6f4ea; color:#137333; }
+  .mesaj.uyari { display:block; background:#fef7e0; color:#8a5300; }
+  .durum { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#eee; margin-top:6px; }
+  footer { text-align:center; font-size:11px; color:var(--g); padding:16px; }
+  .gizli { display:none; }
+</style>
+</head>
+<body>
+<header><b id="okul">Ders Programı Talepleri</b><span id="yil"></span></header>
+<main>
+  <div id="mesaj" class="mesaj"></div>
+  <div id="yukleniyor" class="kart">Yükleniyor…</div>
+  <div id="icerik" class="gizli">
+    <div class="kart">
+      <h1 id="ad"></h1>
+      <div class="alt" id="bilgi"></div>
+      <span class="durum" id="onay"></span>
+    </div>
+    <div class="kart ipucu">
+      Ders <b>konulmasını istemediğiniz</b> saatlere dokunun. Her dokunuşta renk değişir:
+      boş → <span class="renk" style="background:var(--k)"></span> <b>kırmızı</b> → <span class="renk" style="background:var(--m)"></span> <b>mavi</b> → boş.<br>
+      <b>Kırmızı (VE):</b> işaretlediğiniz saatlerin <u>hepsi</u> boş olsun.<span class="ks" style="display:none">3</span><br>
+      <b>Mavi (VEYA):</b> işaretlediğiniz günlerden <u>biri</u> boş olsun (ör. Pazartesi veya Cuma). En fazla <span class="mg">3</span> gün.<br>
+      <b>Gün adına</b> dokunursanız bütün gün önce kırmızı, sonra mavi, sonra boş olur.<br>
+      Örnek: "Salı, Çarşamba ya da Perşembe'den biri boş olsun" → bu üç günün adına ikişer kez dokunun (mavi).
+    </div>
+    <div class="kart">
+      <table id="tablo"></table>
+      <div class="ozet" id="ozet"></div>
+      <div style="margin-top:12px;font-size:14px"><span class="renk" style="background:#fbbc04"></span> <b>Geç gelme / erken çıkma (her gün)</b> –
+        en fazla <b id="sariSinir">-</b> saat; mümkün olan her gün, en az 4 gün karşılanmaya çalışılır, kalan gün nöbet gününüz olur.</div>
+      <div class="sari">
+        <label>Sabah boş olsun<select id="sabah"><option value="0">İstemiyorum</option><option value="1">1. saat</option>
+          <option value="2">1-2. saat</option><option value="3">1-3. saat</option></select></label>
+        <label>Akşam boş olsun<select id="aksam"><option value="0">İstemiyorum</option><option value="1">7. saat</option>
+          <option value="2">6-7. saat</option><option value="3">5-7. saat</option></select></label>
+      </div>
+      <button class="dugme ikincil" id="herhangi">Herhangi bir gün boş olsun (gün fark etmez)</button>
+    </div>
+    <div class="kart">
+      <label><input type="checkbox" id="belgeVar"> Resmî belgem var (süt izni, heyet raporu, yüksek lisans…)</label>
+      <div id="belgeAlan" class="gizli" style="margin-top:8px">
+        <select id="belgeTuru"></select>
+        <div class="alt" style="margin-top:6px">Belgenizi idareye elden gösterin; buraya belge ya da sağlık bilgisi yazmayın.</div>
+      </div>
+      <div style="margin-top:10px"><label for="aciklama">Kısa açıklama (isteğe bağlı)</label>
+        <textarea id="aciklama" maxlength="200" placeholder="Ör. Cuma olmazsa Pazartesi de olur"></textarea></div>
+    </div>
+    <button class="dugme" id="kaydet">Kaydet</button>
+    <button class="dugme ikincil" id="temizle">Tümünü temizle</button>
+  </div>
+</main>
+<footer>Okul Yönetim Sistemi – Mehmet Zakir</footer>
+
+<script src="app_talep.js"></script>
+<script>
+  var ANAHTAR = APP_TALEP_GIRIS.anahtar;
+  var V = null, H = {};   // H["g-s"] = 'K' | 'M'
+  var SAB = 0, AKS = 0;   // sarı: sabah ilk SAB saat, akşam son AKS saat (her gün)
+  function sariMi(s) { return (s <= SAB) || (AKS > 0 && s > V.saatSayisi - AKS); }
+  function $(id) { return document.getElementById(id); }
+  function mesaj(tur, metin) { var m = $('mesaj'); m.className = 'mesaj ' + tur; m.textContent = metin; if (metin) window.scrollTo(0, 0); }
+
+  function ciz() {
+    var t = $('tablo'), html = '<tr><th></th>';
+    V.gunler.forEach(function (g, i) { html += '<th class="gun" data-g="' + i + '">' + g.slice(0, 3) + '</th>'; });
+    html += '</tr>';
+    for (var s = 1; s <= V.saatSayisi; s++) {
+      html += '<tr><td class="saat">' + s + '. saat</td>';
+      for (var g = 0; g < V.gunler.length; g++) {
+        var r = H[g + '-' + s] || (sariMi(s) ? 'S' : '');
+        html += '<td class="h ' + r + '" data-g="' + g + '" data-s="' + s + '">' + (r === 'K' ? 'VE' : r === 'M' ? 'VEYA' : r === 'S' ? (s <= SAB ? 'GEÇ' : 'ERKEN') : '') + '</td>';
+      }
+      html += '</tr>';
+    }
+    t.innerHTML = html;
+    ozetYaz();
+  }
+
+  function ozetYaz() {
+    var k = {}, m = {};
+    Object.keys(H).forEach(function (key) {
+      var p = key.split('-'), g = +p[0], s = +p[1];
+      ((H[key] === 'K') ? (k[g] = k[g] || []) : (m[g] = m[g] || [])).push(s);
+    });
+    function yaz(o, bag) {
+      return Object.keys(o).sort().map(function (g) {
+        var l = o[g].sort(function (a, b) { return a - b; });
+        return V.gunler[g] + ' ' + (l.length >= V.saatSayisi ? '(tüm gün)' : l.join(', ') + '. saat');
+      }).join(bag);
+    }
+    var a = yaz(k, ' ve '), b = yaz(m, ' VEYA ');
+    if (Object.keys(m).length === V.gunler.length && Object.keys(m).every(function (g) { return m[g].length >= V.saatSayisi; }))
+      b = 'Haftanın herhangi bir günü (5 günden biri)';
+    $('ozet').innerHTML = '';
+    if (a) { var d = document.createElement('div'); d.textContent = 'Kırmızı: ' + a; $('ozet').appendChild(d); }
+    if (b) { var e = document.createElement('div'); e.textContent = 'Mavi: ' + b; $('ozet').appendChild(e); }
+    var c = (SAB ? 'sabah ' + (SAB > 1 ? '1-' + SAB : '1') + '. saat' : '') + (SAB && AKS ? ', ' : '') +
+            (AKS ? 'akşam ' + (AKS > 1 ? (V.saatSayisi - AKS + 1) + '-' : '') + V.saatSayisi + '. saat' : '');
+    if (c) { var f = document.createElement('div'); f.textContent = 'Sarı (her gün): ' + c + ' boş'; $('ozet').appendChild(f); }
+    if (!a && !b && !c) $('ozet').textContent = 'Henüz işaret yok (talebiniz yoksa boş bırakıp Kaydet’e basabilirsiniz).';
+  }
+
+  function sariSiniri() {
+    return Math.max(0, V.gunler.length * V.saatSayisi - (V.yuk || 0) - ($('belgeVar').checked ? 0 : V.sinir.sariDinlenme));
+  }
+  function sariSay() { var n = 0; for (var g = 0; g < V.gunler.length; g++) for (var s = 1; s <= V.saatSayisi; s++) if (!H[g + '-' + s] && sariMi(s)) n++; return n; }
+  function denetle() {
+    $('sariSinir').textContent = sariSiniri();
+    if (sariSay() > sariSiniri()) return 'Sarı (geç gelme / erken çıkma) en fazla ' + sariSiniri() + ' saat olabilir; seçiminiz ' + sariSay() + ' saat.';
+    if ($('belgeVar').checked) return '';
+    var kg = {}, ks = 0, mg = {};
+    Object.keys(H).forEach(function (key) {
+      var g = key.split('-')[0];
+      if (H[key] === 'K') { kg[g] = 1; ks++; } else { mg[g] = 1; }
+    });
+    var herhangi = V.gunler.every(function (x, g) { for (var s = 1; s <= V.saatSayisi; s++) if (H[g + '-' + s] !== 'M') return false; return true; });
+    if (Object.keys(mg).length > V.sinir.maviGun && !herhangi) return 'Mavi en fazla ' + V.sinir.maviGun + ' gün olabilir.';
+    return '';
+  }
+
+  $('tablo').addEventListener('click', function (ev) {
+    if (!V.donemAcik) return;
+    var td = ev.target.closest('td.h'), th = ev.target.closest('th.gun');
+    if (td) {
+      var key = td.dataset.g + '-' + td.dataset.s, r = H[key] || '';
+      var y = r === '' ? 'K' : r === 'K' ? 'M' : '';
+      if (y) H[key] = y; else delete H[key];
+    } else if (th) {  // bütün gün: kırmızı -> mavi -> boş
+      var g = th.dataset.g, tumK = true, tumM = true;
+      for (var s = 1; s <= V.saatSayisi; s++) { if (H[g + '-' + s] !== 'K') tumK = false; if (H[g + '-' + s] !== 'M') tumM = false; }
+      var yeni = tumK ? 'M' : (tumM ? '' : 'K');
+      for (s = 1; s <= V.saatSayisi; s++) { if (yeni) H[g + '-' + s] = yeni; else delete H[g + '-' + s]; }
+    } else return;
+    ciz();
+    var d = denetle(); mesaj(d ? 'uyari' : '', d);
+  });
+
+  $('herhangi').addEventListener('click', function () {
+    if (!V.donemAcik) return;
+    H = {};
+    for (var g = 0; g < V.gunler.length; g++) for (var s = 1; s <= V.saatSayisi; s++) H[g + '-' + s] = 'M';
+    ciz(); mesaj('tamam', 'Haftanın herhangi bir günü boş olsun: 5 gün mavi işaretlendi. Kaydet’e basın.');
+  });
+  $('belgeVar').addEventListener('change', function () { $('belgeAlan').className = this.checked ? '' : 'gizli'; var d = denetle(); mesaj(d ? 'uyari' : '', d); });
+  $('temizle').addEventListener('click', function () { if (V.donemAcik) { H = {}; SAB = AKS = 0; $('sabah').value = $('aksam').value = '0'; ciz(); mesaj('', ''); } });
+  $('sabah').addEventListener('change', function () { SAB = +this.value; ciz(); var d = denetle(); mesaj(d ? 'uyari' : '', d); });
+  $('aksam').addEventListener('change', function () { AKS = +this.value; ciz(); var d = denetle(); mesaj(d ? 'uyari' : '', d); });
+
+  $('kaydet').addEventListener('click', function () {
+    var d = denetle();
+    if (d) { mesaj('hata', d); return; }
+    if ($('belgeVar').checked && !$('belgeTuru').value) { mesaj('hata', 'Belge türünü seçin.'); return; }
+    var hucre = Object.keys(H).map(function (key) { var p = key.split('-'); return { g: +p[0], s: +p[1], renk: H[key] }; });
+    for (var g = 0; g < V.gunler.length; g++) for (var s = 1; s <= V.saatSayisi; s++)
+      if (!H[g + '-' + s] && sariMi(s)) hucre.push({ g: g, s: s, renk: 'S' });
+    var btn = $('kaydet'); btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    google.script.run.withSuccessHandler(function (c) {
+      btn.disabled = false; btn.textContent = 'Kaydet';
+      if (c.hata) { mesaj('hata', c.hata); return; }
+      mesaj(c.uyarilar && c.uyarilar.length ? 'uyari' : 'tamam', c.mesaj + (c.uyarilar && c.uyarilar.length ? ' Not: ' + c.uyarilar.join(' ') : ''));
+      $('onay').textContent = hucre.length ? 'İdare onayı bekliyor' : '';
+    }).withFailureHandler(function (e) {
+      btn.disabled = false; btn.textContent = 'Kaydet'; mesaj('hata', 'Kaydedilemedi, tekrar deneyin. (' + e.message + ')');
+    }).dp_talepKaydet(ANAHTAR, { hucre: hucre, belgeVar: $('belgeVar').checked, belgeTuru: $('belgeTuru').value, aciklama: $('aciklama').value });
+  });
+
+  function yukle(v) {
+    $('yukleniyor').className = 'gizli';
+    if (v.hata) { mesaj('hata', v.hata); return; }
+    V = v;
+    $('okul').textContent = v.okul.okul; $('yil').textContent = v.okul.yil ? v.okul.yil + ' Eğitim-Öğretim Yılı' : '';
+    $('ad').textContent = v.ad + ' (' + v.kod + ')';
+    $('bilgi').textContent = (v.yuk ? 'Haftalık ' + v.yuk + ' saat' + (v.asama ? ' · Aşama ' + v.asama : '') : '') +
+      (v.sonTarih ? ' · Son gün: ' + v.sonTarih : '');
+    $('onay').textContent = v.onay || ''; if (!v.onay) $('onay').className = 'gizli';
+    document.querySelector('.ks').textContent = v.sinir.kirmiziSaat; document.querySelector('.mg').textContent = v.sinir.maviGun;
+    var sel = $('belgeTuru'); sel.innerHTML = '<option value="">Belge türü seçin</option>';
+    v.belgeTurleri.forEach(function (b) { var o = document.createElement('option'); o.value = o.textContent = b; sel.appendChild(o); });
+    $('belgeVar').checked = v.belgeVar; sel.value = v.belgeTuru; $('belgeAlan').className = v.belgeVar ? '' : 'gizli';
+    $('aciklama').value = v.aciklama;
+    v.hucre.forEach(function (h) {
+      if (h.renk === 'S') { if (h.s <= 3) SAB = Math.max(SAB, h.s); else AKS = Math.max(AKS, v.saatSayisi - h.s + 1); }
+      else H[h.g + '-' + h.s] = h.renk;
+    });
+    $('sabah').value = String(SAB); $('aksam').value = String(AKS);
+    $('sariSinir').textContent = Math.max(0, v.gunler.length * v.saatSayisi - (v.yuk || 0) - (v.belgeVar ? 0 : v.sinir.sariDinlenme));
+    $('icerik').className = '';
+    ciz();
+    if (!v.donemAcik) {
+      mesaj('uyari', 'Talep dönemi kapalı. Talebinizi görebilirsiniz ama değiştiremezsiniz.');
+      ['kaydet', 'temizle', 'herhangi', 'sabah', 'aksam', 'belgeVar', 'belgeTuru', 'aciklama'].forEach(function (id) { $(id).disabled = true; });
+    }
+  }
+
+  google.script.run.withSuccessHandler(yukle).withFailureHandler(function (e) {
+    $('yukleniyor').className = 'gizli'; mesaj('hata', 'Sayfa açılamadı: ' + e.message);
+  }).dp_talepEkraniGetir(ANAHTAR);
+</script>
+</body>
+</html>
