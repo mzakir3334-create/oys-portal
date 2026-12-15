@@ -1,4 +1,4 @@
-// portal/web – app_portal.js – Sürüm 0.1.1 – 03.12.2026 – Hazırlayan: Mehmet Zakir
+// portal/web – app_portal.js – Sürüm 0.3.0 – 14.12.2026 – Hazırlayan: Mehmet Zakir
 // Öğretmen programı sayfası. Sayfada veri yoktur; veri yalnız anahtarla portal ucundan gelir.
 
 var APP_GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
@@ -22,6 +22,41 @@ function app_programTablosu(program, saatSayisi) {
     }).join('') + '</tr>';
   }
   return h + '</tbody></table>';
+}
+
+function app_tarih(iso) {
+  var p = String(iso || '').split('-');
+  return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : '';
+}
+
+function app_gunListesi(gorevler) {
+  if (!gorevler || !gorevler.length) return '';
+  return '<h3>Belirli gün ve haftalar</h3><ul>' + gorevler.map(function (g) {
+    var t = !g.bas ? 'Tarih belirlenecek' : app_tarih(g.bas) + (g.bit !== g.bas ? ' – ' + app_tarih(g.bit) : '');
+    var o = g.ortaklar && g.ortaklar.length ? ' (birlikte: ' + g.ortaklar.join(', ') + ')' : '';
+    return '<li>' + app_kacis(t) + ': <b>' + app_kacis(g.ad) + '</b>' + app_kacis(o) + '</li>';
+  }).join('') + '</ul>';
+}
+
+function app_liste(baslik, satirlar) {
+  if (!satirlar.length) return '';
+  return '<h3>' + baslik + '</h3><ul>' + satirlar.map(function (s) {
+    return '<li>' + app_kacis(s) + '</li>'; }).join('') + '</ul>';
+}
+
+// y: uç 'gorev' yanıtı. Rol başlıkta; yalnız dolu bölümler görünür.
+function app_gorevGorunumu(y) {
+  var surekli = [];
+  if (y.nobetGunu) surekli.push('Nöbet günü: ' + y.nobetGunu);
+  if (y.sinifOgretmenligi && y.sinifOgretmenligi.length) surekli.push('Sınıf öğretmenliği: ' + y.sinifOgretmenligi.join(', '));
+  if (y.rehberlik && y.rehberlik.length) surekli.push('Rehberlik: ' + y.rehberlik.join(', '));
+  var h = app_liste('Sürekli görevlerim', surekli) +
+    app_liste('Nöbetlerim', (y.nobetler || []).map(function (n) { return app_tarih(n.tarih) + ': ' + n.yer; })) +
+    app_liste('Ders doldurma', (y.doldurma || []).map(function (d) {
+      return app_tarih(d.tarih) + ' – ' + d.saat + '. ders: ' + d.sinif; })) +
+    app_gunListesi(y.gorevler);
+  if (!y.rol && !h) return '';
+  return '<h2>Görevlerim' + (y.rol ? ' – ' + app_kacis(y.rol) : '') + '</h2>' + (h || '<p>Kayıtlı görev yok.</p>');
 }
 
 // Kopyala-yapıştır artıkları: boşluk ve tırnak anahtarda yer almaz.
@@ -49,10 +84,19 @@ function app_sayfaBaslat(belge, depo) {
     ev.preventDefault();
     try { depo.setItem('oys_uc', $('uc').value); } catch (x) { /* depo yok */ }
     $('sonuc').textContent = 'Yükleniyor…';
-    app_uca($('uc').value, { islem: 'program', kod: app_kodDuzelt($('kod').value), anahtar: app_anahtarDuzelt($('anahtar').value) })
-      .then(function (y) {
-        $('sonuc').innerHTML = y.ok ? app_programTablosu(y.program) : '<p class="hata">' + app_kacis(y.hata) + '</p>';
-      }).catch(function () { $('sonuc').innerHTML = '<p class="hata">Uca ulaşılamadı</p>'; });
+    var kim = { kod: app_kodDuzelt($('kod').value), anahtar: app_anahtarDuzelt($('anahtar').value) };
+    $('gorevler').innerHTML = '';
+    // İki sorgu bağımsız; dersi olmayan (ör. idare) için program hatası yerine görevler gösterilir.
+    var sor = function (islem) {
+      return app_uca($('uc').value, { islem: islem, kod: kim.kod, anahtar: kim.anahtar })
+        .catch(function () { return { ok: false, hata: 'Uca ulaşılamadı' }; });
+    };
+    Promise.all([sor('program'), sor('gorev')]).then(function (y) {
+      var p = y[0], g = y[1];
+      $('sonuc').innerHTML = p.ok ? app_programTablosu(p.program)
+        : g.ok ? '<p>Yayınlanmış ders programınız yok.</p>' : '<p class="hata">' + app_kacis(p.hata) + '</p>';
+      $('gorevler').innerHTML = g.ok ? app_gorevGorunumu(g) : '';
+    });
   });
   $('denemeFormu').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -65,7 +109,7 @@ function app_sayfaBaslat(belge, depo) {
 
 if (typeof module !== 'undefined') {
   module.exports = { app_programTablosu: app_programTablosu, app_kacis: app_kacis,
-    app_anahtarDuzelt: app_anahtarDuzelt, app_kodDuzelt: app_kodDuzelt };
+    app_anahtarDuzelt: app_anahtarDuzelt, app_kodDuzelt: app_kodDuzelt, app_gorevGorunumu: app_gorevGorunumu };
 } else {
   document.addEventListener('DOMContentLoaded', function () { app_sayfaBaslat(document, window.localStorage); });
 }
