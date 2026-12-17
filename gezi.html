@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  portal/web – gezi.html – Sürüm 0.1.0 – 17.12.2026 – Hazırlayan: Mehmet Zakir
+  Okul Aile Birliği: geziye katılacak öğrencileri seçme sayfası. Mantık app_gezi.js.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gezi Öğrenci Seçimi</title>
+<style>
+  :root { --a:#176b48; --c:#d6e6de; --g:#5f6368; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, "Segoe UI", Roboto, Arial, sans-serif; background:#eef4f1; color:#202124; }
+  header { background:var(--a); color:#fff; padding:12px 16px; }
+  header b { display:block; font-size:16px; } header span { font-size:13px; opacity:.85; }
+  main { max-width:720px; margin:0 auto; padding:12px 12px 90px; }
+  .kart { background:#fff; border:1px solid var(--c); border-radius:10px; padding:12px; margin-bottom:10px; }
+  input, select { font:inherit; width:100%; padding:9px; border:1px solid var(--c); border-radius:6px; margin-top:4px; }
+  button { font:inherit; font-weight:700; padding:12px 16px; border:0; border-radius:8px; background:var(--a); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  .cipler { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .cip { padding:6px 10px; border-radius:16px; background:#e3f2ea; color:var(--a); font-weight:600; font-size:13px; }
+  .cip.on { background:var(--a); color:#fff; }
+  .ogr { display:flex; gap:10px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--c); }
+  .ogr input { width:20px; height:20px; margin:0; flex:none; } .ogr small { color:var(--g); margin-left:auto; }
+  #mesaj { padding:10px 12px; border-radius:8px; margin-bottom:10px; background:#fef7e0; }
+  #mesaj:empty { display:none; }
+  .alt { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--c); padding:10px; }
+  .alt button { display:block; width:100%; max-width:720px; margin:0 auto; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header><b id="okul">Gezi Öğrenci Seçimi</b><span>Okul Aile Birliği</span></header>
+<main>
+  <div id="mesaj"></div>
+  <form id="giris" class="kart"><label>Şifre<input id="sifre" type="password" autocomplete="off"></label>
+    <p><button>Giriş</button></p></form>
+  <div id="icerik" hidden>
+    <div class="kart"><label>Gezi<select id="gezi"></select></label>
+      <input id="ara" placeholder="Ad, soyad veya okul no ile ara…"><div id="cipler" class="cipler"></div></div>
+    <div class="kart" id="liste"></div>
+    <details class="kart"><summary>Listede olmayan öğrenci ekle</summary>
+      <label>Ad Soyad<input id="yAd"></label><label>Sınıf<input id="ySinif" placeholder="5-A"></label>
+      <label>Okul No (biliniyorsa)<input id="yNo" inputmode="numeric"></label>
+      <p><button type="button" id="yEkle">Ekle</button></p></details>
+  </div>
+</main>
+<div class="alt" id="alt" hidden><button id="gonder" disabled>Gönder</button></div>
+<script src="app_gezi.js"></script>
+</body>
+</html>
