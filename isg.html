@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  portal/web – isg.html – Sürüm 0.1.0 – 19.12.2026 – Hazırlayan: Mehmet Zakir
+  Aylık İSG kat denetim formu. Mantık app_isg.js.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İSG Kat Denetimi</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, "Segoe UI", Roboto, Arial, sans-serif; background:#f2f5ee; color:#202124; }
+  header { background:#3f6212; color:#fff; padding:12px 16px; font-weight:700; }
+  main { max-width:720px; margin:0 auto; padding:12px; }
+  .kart { background:#fff; border:1px solid #d9e2cc; border-radius:10px; padding:12px; margin-bottom:10px; }
+  .kart.kotu { border-color:#d93025; background:#fce8e6; }
+  input, select { font:inherit; width:100%; padding:9px; border:1px solid #cbd5bd; border-radius:6px; margin-top:6px; }
+  button { font:inherit; font-weight:700; width:100%; padding:14px; border:0; border-radius:8px; background:#3f6212; color:#fff; }
+  button:disabled { opacity:.5; }
+  #mesaj { padding:10px 12px; border-radius:8px; margin-bottom:10px; background:#fef7e0; }
+  #mesaj:empty { display:none; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header id="okul">İSG Kat Denetimi</header>
+<main>
+  <div id="mesaj"></div>
+  <div id="icerik" hidden>
+    <div class="kart"><label>Kat<select id="kat"></select></label><label>Adınız soyadınız<input id="ad" maxlength="60" autocomplete="name"></label></div>
+    <div id="maddeler"></div>
+    <button id="gonder" type="button">Gönder</button>
+  </div>
+</main>
+<script src="app_isg.js"></script>
+</body>
+</html>
