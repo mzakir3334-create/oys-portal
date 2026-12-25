@@ -1,4 +1,4 @@
-// portal/web/ogretmen – kilavuz.js – Sürüm 0.21.0 – 24.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – kilavuz.js – Sürüm 0.27.0 – 25.12.2026 – Hazırlayan: mindinanio
 // Ana ekrana ekleme kılavuzu.
 // Başlarken kılavuzu — hem uygulamada (ilk açılış ve Ayarlar) hem de tek başına sayfada (kilavuz.html) kullanılır.
 // Yalnız sabit metin içerir; dışarıdan veri almaz, ağ isteği yapmaz.
@@ -6,6 +6,8 @@
   'use strict';
   var KLV = window.OGR_KLV = { istem: null };
   var UA = navigator.userAgent || '';
+  // Android uygulama dosyasının adresi (bu klasöre göre). Boşken "APK indir" düğmesi görünmez; dosya yayımlanınca yazılır.
+  KLV.APK = 'indir/ogretmen.apk';
 
   KLV.ios = function () { return /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
   KLV.android = function () { return /Android/i.test(UA); };
@@ -40,6 +42,7 @@
     + '.klv .kt.g{background:rgba(47,133,121,.2)}'
     + '.klv .bt{display:block;width:100%;border:0;background:#C8932B;color:#13244A;font:inherit;font-weight:700;font-size:16px;padding:14px;border-radius:14px;cursor:pointer;margin-top:16px}'
     + '.klv .bt.ik{background:var(--f);color:var(--inv)}'
+    + '.klv a.bt{box-sizing:border-box;text-align:center;text-decoration:none}'
     + '.klv .ln{display:block;width:100%;border:0;background:none;color:var(--f2);font:inherit;font-size:14.5px;padding:14px 0 4px;cursor:pointer;text-align:center}'
     + '.klv .bt[hidden]{display:none}';
   var IK = {
@@ -74,10 +77,10 @@
   }
   function el(tag, cls, html) { var x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
 
-  // kap: kılavuzun çizileceği kap. o: { logo, birincil, atla, bitti, atlandi }
+  // kap: kılavuzun çizileceği kap. o: { logo, birincil, atla, bitti, atlandi, tek (tek başına sayfa), platform }
   KLV.ciz = function (kap, o) {
     o = o || {}; stilEkle();
-    var plat = KLV.ios() ? 'ios' : 'android';
+    var plat = o.platform === 'ios' || o.platform === 'android' ? o.platform : (KLV.ios() ? 'ios' : 'android');
     var w = el('div', 'klv'); kap.textContent = ''; kap.appendChild(w);
     var im = el('img', 'kl'); im.src = o.logo || 'ikon/logo.png'; im.alt = ''; w.appendChild(im);
     w.appendChild(el('h1', '', 'Uygulamayı telefonuna ekle'));
@@ -93,11 +96,17 @@
       });
       govde.textContent = '';
       if (p === 'android') {
+        if (KLV.APK && !KLV.anaEkran()) {
+          var apk = el('a', 'bt', 'APK indir'); apk.href = KLV.APK; apk.setAttribute('download', ''); govde.appendChild(apk);
+          govde.appendChild(el('div', 'kt', 'İndirilen dosyaya dokun; Android izin isterse bu kaynaktan yüklemeye izin ver. Kurduktan sonra sana verilen karekodu okut ya da bağlantını aç. APK istemiyorsan aşağıdaki adımlarla ana ekrana da ekleyebilirsin.'));
+        }
         var kur = el('button', 'bt ik', 'Ana ekrana ekle'); kur.type = 'button'; kur.id = 'klvKur'; kur.hidden = !KLV.istem;
         kur.onclick = function () { var i = KLV.istem; if (!i) return; try { i.prompt(); i.userChoice.then(function () { KLV.istem = null; kur.hidden = true; }, function () {}); } catch (e) {} };
         govde.appendChild(kur);
       }
-      var ol = el('ol'); ADIM[p].forEach(function (h) { ol.appendChild(el('li', '', h)); }); govde.appendChild(ol);
+      // Kılavuz sayfasından ana ekrana eklenen simge kılavuzu açar: önce kişisel bağlantı açılmalı
+      var adimlar = o.tek && p === 'ios' ? ['Okulun sana gönderdiği <b>kişisel bağlantıyı</b> (ya da karekodu) <b>Safari</b> ile aç. Aşağıdaki adımları <b>o sayfada</b> yap.'].concat(ADIM.ios.slice(1)) : ADIM[p];
+      var ol = el('ol'); adimlar.forEach(function (h) { ol.appendChild(el('li', '', h)); }); govde.appendChild(ol);
       if (p === 'ios') govde.appendChild(el('div', 'kt u', '<b>iPhone’da önemli:</b> Ana ekrandaki uygulama Safari’den ayrı çalışır. Önce ana ekrana ekle.' + (window.OGR_AYAR && app_bagAnahtarli(OGR_AYAR.BAG) ? '' : ' Okul kodunu ve kişisel kodunu <b>ana ekrandaki uygulamada</b> bir kez girmen gerekir.')));
       else govde.appendChild(el('div', 'kt', 'Düğme ya da menüdeki seçenek telefonuna göre biraz farklı adlandırılmış olabilir; “Ana ekrana ekle” ya da “Uygulamayı yükle” ikisi de aynı işi yapar.'));
     }

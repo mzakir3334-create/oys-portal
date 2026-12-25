@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- portal/web/ogretmen – kilavuz.html – Sürüm 0.21.0 – 24.12.2026 – Hazırlayan: mindinanio -->
+<!-- portal/web/ogretmen – kilavuz.html – Sürüm 0.27.0 – 25.12.2026 – Hazırlayan: mindinanio -->
 <html lang="tr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -17,6 +17,7 @@ body{background:radial-gradient(120% 70% at 50% 6%,#FFFFFF 0,#EAF1FC 52%,#D5E3F6
 <noscript><p>Bu kılavuz JavaScript gerektirir.</p></noscript>
 <script src="kilavuz.js"></script>
 <script>
-OGR_KLV.ciz(document.getElementById('k'), { birincil: 'Uygulamayı aç', bitti: function () { location.href = './'; } });
+// kilavuz.html#android ve #ios: idarenin herkese gönderdiği ortak kurulum bağlantıları
+OGR_KLV.ciz(document.getElementById('k'), { tek: true, platform: location.hash.slice(1), birincil: 'Uygulamayı aç', bitti: function () { location.href = './'; } });
 </script>
 </body></html>
