@@ -1,8 +1,8 @@
-// portal/web/ogretmen – sw.js – Sürüm 0.26.0 – 25.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – sw.js – Sürüm 0.26.1 – 25.12.2026 – Hazırlayan: mindinanio
 // Çevrimdışı kopya; yalnız bu klasörün dosyaları.
 // Önce ağ, olmazsa önbellek: internet varken her zaman en yeni arayüz gelir; yokken son görülen açılır.
 // Okuma ucuna (başka adres) hiç dokunmaz, onun önbelleği uygulama içinde 12 saat kuralıyla yönetilir.
-var APP_SW_AD = 'ogretmen-kabuk-v260';
+var APP_SW_AD = 'ogretmen-kabuk-v261';
 var APP_SW_DOSYALAR = ['./', 'index.html', 'app.css', 'app.js', 'erisim.js', 'acilis.js', 'app_bag.js', 'app_sinav.js', 'app_anket.js', 'app_veli.js', 'config.js', 'tutanak.html', 'app_tutanak.js', 'kilavuz.js', 'kilavuz.html', 'manifest.webmanifest', 'kazanim/index.json', 'ikon/logo.png', 'ikon/ikon-192.png',
   'fonts/baloo-latin.woff2', 'fonts/baloo-latin-ext.woff2'];
 var APP_SW_YAVAS = 0; // ağ takıldıysa sonraki 20 sn dosyalar beklemeden kopyadan gelir

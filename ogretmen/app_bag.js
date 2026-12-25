@@ -1,4 +1,4 @@
-// portal/web/ogretmen – app_bag.js – Sürüm 0.5.0 – 25.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – app_bag.js – Sürüm 0.5.1 – 25.12.2026 – Hazırlayan: mindinanio
 // Okul bağlantısı: uygulama bütün okullar için ortaktır, hangi okula bağlanacağını idarenin verdiği bağlantıdan (karekod) öğrenir.
 // Bağlantı: ogretmen/#u=<okuma ucu>&p=<portal ucu>&k=<öğretmen kodu>&a=<kişisel anahtar>&y=<enlem,boylam>
 //   u zorunlu; p, k, a yalnız Ders talebi için ve üçü birlikte; y isteğe bağlı (gün doğumu ekranı).
@@ -9,6 +9,7 @@ var APP_BAG_DEPO = 'ogr_bag', APP_BAG_GORULEN = 'ogr_bag_gorulen', APP_BAG_TALEP
 // 0.3.0: okul ya da öğretmen değişince ve çıkışta sınav takvimi ile işaretler de silinir.
 // 0.4.0: anket listesi de silinir.
 // 0.5.0: veli bilgileri menü işareti de silinir.
+// 0.5.1: hiç giriş yapılmamış anahtarsız kaydın yerine karekod sorusuz geçer; onaylanmayan bağlantı yeniden denenebilir.
 var APP_BAG_SINAV = ['ogr_sinav', 'ogr_sinav_isaret', 'ogr_anket', 'ogr_veli'];
 var APP_BAG_UC = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
 
@@ -39,11 +40,16 @@ function app_bagYaz(depo, anahtar, deger) {
   try { depo.setItem(anahtar, JSON.stringify(deger)); } catch (e) { /* depo yok */ }
 }
 
+// Kayıtlı bağlantı anahtarsız ve kodla da girilmemişse korunacak bir giriş yoktur.
+function app_bagBos(depo, eski) {
+  return !app_bagAnahtarli(eski) && !depo.getItem('ogr_okul') && !depo.getItem('ogr_kod');
+}
+
 // Yeni bağlantıyı kaydeder. Kayıtlı okuldan farklıysa sor() ile onay ister; okuma ucu ya da öğretmen değişirse eski giriş silinir.
 function app_bagKaydet(depo, b, sor) {
   var eski = app_bagOku(depo);
   if (eski && JSON.stringify(eski) === JSON.stringify(b)) return eski;
-  if (eski && !sor()) return eski;
+  if (eski && !(app_bagAnahtarli(b) && app_bagBos(depo, eski)) && !sor()) return eski;
   if (eski && (eski.uc !== b.uc || (app_bagAnahtarli(b) && eski.kod !== b.kod))) {
     ['ogr_okul', 'ogr_kod', 'ogr_onbellek', 'ogr_jeton'].forEach(function (k) { try { depo.removeItem(k); } catch (e) { /* depo yok */ } });
   }
@@ -60,7 +66,8 @@ function app_bagBaslat(konum, gecmis, depo, sor, adresKalsin) {
   if (b && adresKalsin && !sonuc && app_bagOku(depo, APP_BAG_CIKIS) === JSON.stringify(b)) return null;
   if (b) {
     var gorulen = app_bagOku(depo, APP_BAG_GORULEN) || [], iz = JSON.stringify(b);
-    if (!sonuc || gorulen.indexOf(iz) < 0) {
+    // iPhone dışında bağlantı adresten silinir; yeniden geldiyse kullanıcı bilerek açmıştır.
+    if (!sonuc || !adresKalsin || gorulen.indexOf(iz) < 0 || (app_bagAnahtarli(b) && app_bagBos(depo, sonuc))) {
       sonuc = app_bagKaydet(depo, b, sor);
       if (gorulen.indexOf(iz) < 0) app_bagYaz(depo, APP_BAG_GORULEN, gorulen.concat(iz).slice(-10));
     }

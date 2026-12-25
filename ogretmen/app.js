@@ -1,11 +1,11 @@
-// portal/web/ogretmen – app.js – Sürüm 0.26.0 – 25.12.2026 – Hazırlayan: mindinanio
-// Öğretmen uygulaması. Kaynak: 0.18.11; arayüz aynıdır, okul bağımsız yapıldı ve Ders talebi eklendi (0.19.0). 0.20.0: portal ucundan okuma, karekodla giriş. 0.22.0: Sınavlar (app_sinav.js). 0.24.0: Tutanak ayrı kod istemez, kişisel anahtarla açılır. 0.25.0: Veli bilgileri (app_veli.js). 0.26.0: ulaşılamıyor bildirimi, hatırlatma metni.
+// portal/web/ogretmen – app.js – Sürüm 0.26.1 – 25.12.2026 – Hazırlayan: mindinanio
+// Öğretmen uygulaması. Kaynak: 0.18.11; arayüz aynıdır, okul bağımsız yapıldı ve Ders talebi eklendi (0.19.0). 0.20.0: portal ucundan okuma, karekodla giriş. 0.22.0: Sınavlar (app_sinav.js). 0.24.0: Tutanak ayrı kod istemez, kişisel anahtarla açılır. 0.25.0: Veli bilgileri (app_veli.js). 0.26.1: ulaşılamıyor bildirimi, hatırlatma metni.
 // Öğretmen Ekranı — tasarım sürümü (Adım 6). Salt-okunur: sunucuya yalnız okuma isteği gider.
 // Dinamik içerik innerHTML'e yalnız esc() ile temizlenerek girer; bağlantılar yalnız https kabul edilir.
 (function () {
   'use strict';
   var A = window.OGR_AYAR;
-  var APP_SURUM = '0.26.0'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
+  var APP_SURUM = '0.26.1'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
   var K = { okul: 'ogr_okul', kod: 'ogr_kod', cihaz: 'ogr_cihaz', onb: 'ogr_onbellek', tema: 'ogr_tema', ac: 'ogr_ac', fs: 'ogr_fs', gizle: 'ogr_gizle', notlar: 'ogr_notlar', gorulen: 'ogr_gorulen', acilis: 'ogr_acilis', gun: 'ogr_gun', son: 'ogr_son', isl: 'ogr_islendi', basla: 'ogr_basla', okudum: 'ogr_okudum', taslak: 'ogr_taslak', ipucu: 'ogr_ipucu', kd: 'ogr_kd' };
   var MESAJ = {
     okul: 'Okul kodu hatalı. Tekrar dene.',
