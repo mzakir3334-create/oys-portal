@@ -1,4 +1,4 @@
-// portal/web – app_portal.js – Sürüm 0.3.0 – 14.12.2026 – Hazırlayan: Mehmet Zakir
+// portal/web – app_portal.js – Sürüm 0.3.1 – 24.12.2026 – Hazırlayan: mindinanio
 // Öğretmen programı sayfası. Sayfada veri yoktur; veri yalnız anahtarla portal ucundan gelir.
 
 var APP_GUNLER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
@@ -10,15 +10,18 @@ function app_kacis(s) {
 }
 
 function app_programTablosu(program, saatSayisi) {
-  saatSayisi = saatSayisi || 7;
-  var hucre = {};
-  (program || []).forEach(function (p) { hucre[p.Gun + '|' + p.Saat] = p; });
+  // En az 7 satır; 8 ve daha çok saatli okulda programdaki son saate kadar.
+  saatSayisi = (program || []).reduce(function (n, p) { return Math.max(n, Number(p.Saat) || 0); }, saatSayisi || 7);
+  var hucre = {};  // birleşen şubelerde aynı saatte birden çok satır olur
+  (program || []).forEach(function (p) {
+    var k = p.Gun + '|' + p.Saat;
+    (hucre[k] = hucre[k] || []).push(app_kacis(p.Ders) + '<br><small>' + app_kacis(p.Sube) + '</small>');
+  });
   var h = '<table><thead><tr><th>Saat</th>' + APP_GUNLER.map(function (g) {
     return '<th>' + g + '</th>'; }).join('') + '</tr></thead><tbody>';
   for (var s = 1; s <= saatSayisi; s++) {
     h += '<tr><th>' + s + '</th>' + APP_GUNLER.map(function (g) {
-      var p = hucre[g + '|' + s];
-      return '<td>' + (p ? app_kacis(p.Ders) + '<br><small>' + app_kacis(p.Sube) + '</small>' : '') + '</td>';
+      return '<td>' + (hucre[g + '|' + s] || []).join('<br>') + '</td>';
     }).join('') + '</tr>';
   }
   return h + '</tbody></table>';

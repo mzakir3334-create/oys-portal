@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- portal/web/ogretmen – tutanak.html – Sürüm 0.2.0 – 25.12.2026 – Hazırlayan: mindinanio -->
+<html lang="tr"><head><meta charset="utf-8">
+<title>Tutanak Bildirimi</title>
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2257e0">
+<style>
+:root{--ac:#2f6df0;--ac2:#1a46b8;--kn:#d6e2fb;--mt:#5c6b8a;--kr:#c0392b;--yes:#1e8e5a;--lacivert:#12296b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:#14224a;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:linear-gradient(180deg,#dce8ff 0%,#eef3ff 45%,#e3ecff 100%) fixed;position:relative}
+body:before,body:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55}
+body:before{width:340px;height:340px;background:#8fb4ff;left:-120px;top:240px}
+body:after{width:300px;height:300px;background:#b7c9ff;right:-100px;bottom:60px}
+.ust{background:linear-gradient(120deg,#2257e0 0%,#3b7cf4 60%,#5a97f7 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;border-radius:0 0 22px 22px;box-shadow:0 8px 26px rgba(34,87,224,.28)}
+.ust-ic{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:50px;height:50px;border-radius:14px;background:linear-gradient(145deg,#6fa8ff,#3b7cf4);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 4px 12px rgba(0,0,0,.15);flex:none}
+.logo svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ust h1{margin:0;font-size:21px;line-height:1.15;letter-spacing:.1px}
+.ust p{margin:2px 0 0;opacity:.92;font-size:13px}
+.ust .metin{flex:1;min-width:0}
+.ust .metin p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saat{text-align:right;font-size:12px;line-height:1.25;border-left:1px solid rgba(255,255,255,.35);padding-left:10px;flex:none}
+.saat b{display:block;font-size:15px}
+.zil{position:relative;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.zil svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.zil i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;font:700 11px/18px system-ui;text-align:center;font-style:normal;padding:0 4px}
+main{max-width:620px;margin:0 auto;padding:14px 14px 40px}
+.afis{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;padding:20px 18px;min-height:96px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,rgba(18,41,107,.88),rgba(47,109,240,.62)),linear-gradient(160deg,#6d8fd8,#2f4f9e);box-shadow:0 8px 22px rgba(30,60,150,.22)}
+.afis p{margin:0;font-size:17px;font-weight:600;line-height:1.35;max-width:75%}
+.afis svg{width:62px;height:62px;stroke:rgba(255,255,255,.7);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sekmeler{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.sekmeler::-webkit-scrollbar{display:none}
+.sekme{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.72);color:var(--lacivert);border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 10px rgba(40,80,180,.1);font-weight:600;font-size:14px;white-space:nowrap}
+.sekme svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sekme.aktif{background:linear-gradient(135deg,#2f6df0,#4d86f6);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(47,109,240,.4)}
+.cerceve{background:rgba(255,255,255,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.85);border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(40,80,180,.14)}
+.sayfa-baslik{display:flex;align-items:center;gap:12px;margin:2px 2px 12px}
+.sayfa-baslik .logo{width:52px;height:52px;border-radius:15px}
+.sayfa-baslik h2{margin:0;font-size:22px;color:var(--lacivert);line-height:1.15}
+.sayfa-baslik p{margin:2px 0 0;color:var(--mt);font-size:13.5px}
+.kart{background:rgba(255,255,255,.86);border:1px solid rgba(214,226,251,.9);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(40,80,180,.06)}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ikili .kart{margin-bottom:0}
+.ikili{margin-bottom:12px}
+@media(max-width:420px){.ikili{grid-template-columns:1fr}.ikili .kart{margin-bottom:0}.ikili{gap:12px}}
+label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:0 0 8px;color:var(--lacivert)}
+label svg,.bs svg{width:20px;height:20px;stroke:var(--ac);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+label small{font-weight:400;color:var(--mt);font-size:12.5px}
+input,select,textarea,button{font:inherit}
+input[type=text],input[type=date],select,textarea{width:100%;padding:12px 13px;border:1px solid var(--kn);border-radius:12px;background:#fff;color:inherit;box-shadow:inset 0 1px 2px rgba(40,80,180,.05)}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c6b8a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}
+textarea{min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ac)}
+button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#2f6df0,#4d86f6);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(47,109,240,.35)}
+button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.55}
+button.ik{background:#fff;color:var(--ac2);border:1px solid var(--kn);box-shadow:none}
+.altsatir{display:flex;gap:12px;margin-top:4px}
+.altsatir .ik{flex:0 0 auto}.altsatir .gon{flex:1;padding:15px 16px;font-size:17px}
+.sonuc{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--kn);border-radius:12px;overflow:hidden;background:#fff}
+.sonuc li{padding:11px 12px;border-bottom:1px solid var(--kn);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.sonuc li:last-child{border-bottom:0}.sonuc li:active{background:#eaf2fd}
+.sonuc small{color:var(--mt)}
+.secili{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eaf2fd;border:1px solid #b9d3f7;border-radius:12px;padding:10px 12px}
+.secili button{padding:6px 10px;background:#fff;color:var(--ac);border:1px solid var(--ac);box-shadow:none}
+.not{color:var(--mt);font-size:13px;margin:6px 0 0}
+.hata{background:#fdecea;border:1px solid #f4b8b0;color:#8a1f13;padding:10px 12px;border-radius:12px;margin:10px 0}
+.tamam{text-align:center;padding:26px 10px}
+.tamam .t{font-size:46px;color:var(--yes)}
+.gizli{display:none!important}
+.fotolar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fotolar div{position:relative}.fotolar img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--kn)}
+.fotolar b{position:absolute;top:-6px;right:-6px;background:var(--kr);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:13px}
+.gecmis{list-style:none;margin:8px 0 0;padding:0}.gecmis li{padding:10px 0;border-bottom:1px solid var(--kn);font-size:14.5px}
+.rozet{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#eaf2fd;color:var(--ac2)}
+.rozet.ok{background:#e4f5ec;color:var(--yes)}
+.bilgi{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.7);color:var(--mt);font-size:13px}
+.bilgi i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font:700 13px/22px Georgia,serif;text-align:center;font-style:normal}
+.adonay{margin-top:8px;padding:9px 11px;border-radius:12px;background:#eefaf3;border:1px solid #bfe6cf;color:#1b6b45;font-size:13px}
+.adonay .ch{display:inline-block;margin:4px 6px 0 0;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid #bfd3f7;color:var(--ac2);font-weight:600;font-size:13px;cursor:pointer}
+.yardim ol{margin:6px 0 0;padding-left:20px}.yardim li{margin:7px 0}
+.btnsatir{display:flex;gap:10px;margin-top:10px}
+</style></head><body>
+<div class="ust"><div class="ust-ic">
+  <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg></div>
+  <div class="metin"><h1>Tutanak Bildirimi</h1><p id="altBaslik">Öğrenci davranışı bildirimi</p></div>
+  <div class="zil gizli" id="zil" title="Henüz işleme alınmamış bildirimleriniz"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 004 0"/></svg><i id="zilSay">0</i></div>
+  <div class="saat"><b id="saat">--:--</b><span id="tarihYaz"></span></div>
+</div></div>
+<main>
+<section id="ekGiris" class="cerceve">
+  <p class="not" id="girisNot">Açılıyor…</p>
+  <div id="girisHata"></div>
+  <button id="btnGiris" class="gizli" style="margin-top:12px;width:100%">Yeniden dene</button>
+  <button type="button" id="btnGeri" class="ik gizli" style="margin-top:10px;width:100%">Uygulamaya dön</button>
+</section>
+
+<section id="ekForm" class="gizli">
+  <div class="afis"><p>Güvenli, düzenli ve şeffaf bir okul ortamı için birlikte…</p>
+    <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 5V2.5M12 2.5h3"/></svg></div>
+  <div class="sekmeler" id="sekmeler">
+    <a class="sekme aktif" data-sekme="pYeni"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Yeni Tutanak</a>
+    <a class="sekme" data-sekme="pGecmis"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Tutanaklarım</a>
+    <a class="sekme" data-sekme="pListe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.2 3.2 0 010 5.6M18 14.3c1.8.8 3 2.8 3 5.7"/></svg>Öğrenci Listesi</a>
+    <a class="sekme" data-sekme="pYardim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></svg>Yardım</a>
+  </div>
+
+  <div class="cerceve" id="pYeni">
+    <div class="sayfa-baslik"><div class="logo"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></div>
+      <div><h2>Tutanak Bildirimi</h2><p>Öğrenci hakkında düzenleyeceğiniz tutanak bilgisini giriniz.</p></div></div>
+
+    <div class="kart">
+      <label><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>Öğrenci</label>
+      <div id="secili" class="secili gizli"><div><b id="sAd"></b><br><small id="sBilgi"></small></div><button type="button" id="sDegis">Değiştir</button></div>
+      <div id="araKutu"><input id="ara" type="text" autocomplete="off" placeholder="Ad, soyad veya sınıf (ör. 7B) yazın"><ul id="sonuc" class="sonuc gizli"></ul>
+        <p class="not" id="araNot">En az 2 harf yazın; öğrenciye dokunarak seçin.</p></div>
+    </div>
+
+    <div class="ikili">
+      <div class="kart"><label for="tarih"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Olay tarihi</label>
+        <input id="tarih" type="date"></div>
+      <div class="kart"><label for="yer"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Olayın yeri</label>
+        <select id="yer"><option value="">Seçin…</option></select></div>
+    </div>
+
+    <div class="kart">
+      <label for="madde"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Davranış türü <small>(emin değilseniz boş bırakın)</small></label>
+      <select id="madde"><option value="">Seçmiyorum</option></select>
+    </div>
+
+    <div class="kart">
+      <label for="acik"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 00-3-3L5 17z"/><path d="M14 7l3 3"/></svg>Olay açıklaması</label>
+      <textarea id="acik" placeholder="Ne oldu? Kimler vardı? Ne zaman ve nerede? Öğrenci ne söyledi / yaptı?"></textarea>
+      <p class="not"><span id="say">0</span> karakter · en az 10 · Öğrenci adı yazarsanız ad, soyad ve sınıfı otomatik tamamlanır.</p>
+      <div id="adOnay" class="adonay gizli"></div>
+    </div>
+
+    <div class="kart">
+      <label><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>Yanınızdaki nöbetçi öğretmen <small>(tutanakta imza yeri açılır)</small></label>
+      <div id="imzacilar"></div>
+      <button type="button" class="ik" id="imzaEkle" style="margin-top:2px;padding:8px 12px">+ Bir öğretmen daha</button>
+    </div>
+
+    <div class="kart">
+      <label><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="12" cy="12" r="3.3"/></svg>Fotoğraf <small>(isteğe bağlı, en çok 3)</small></label>
+      <input id="foto" type="file" accept="image/*" multiple>
+      <div id="fotolar" class="fotolar"></div>
+    </div>
+    <div id="formHata"></div>
+    <div class="altsatir">
+      <button type="button" class="ik" id="btnTemizle"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg>Temizle</button>
+      <button id="btnGonder" class="gon"><svg viewBox="0 0 24 24"><path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M21 3L10 13"/></svg><span id="gonEtk">Gönder</span></button>
+    </div>
+    <div class="bilgi"><i>i</i>Tutanaklar, okul yönetimi tarafından değerlendirilecektir.</div>
+  </div>
+
+  <div class="cerceve gizli" id="pGecmis">
+    <div class="sayfa-baslik"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div><h2>Tutanaklarım</h2><p>Gönderdiğiniz bildirimler ve durumları.</p></div></div>
+    <div class="kart"><ul id="gecmis" class="gecmis"><li class="not">Yükleniyor…</li></ul>
+      <button type="button" class="ik" id="gecmisYenile" style="margin-top:10px">Yenile</button></div>
+  </div>
+
+  <div class="cerceve gizli" id="pListe">
+    <div class="sayfa-baslik"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.2 3.2 0 010 5.6M18 14.3c1.8.8 3 2.8 3 5.7"/></svg></div>
+      <div><h2>Öğrenci Listesi</h2><p>Öğrenci arayın; dokunursanız yeni tutanağa eklenir.</p></div></div>
+    <div class="kart"><input id="ara2" type="text" autocomplete="off" placeholder="Ad, soyad veya sınıf (ör. 7B) yazın"><ul id="sonuc2" class="sonuc gizli"></ul>
+      <p class="not">Gizlilik gereği tüm liste gösterilmez; en az 2 harf yazın.</p></div>
+  </div>
+
+  <div class="cerceve gizli yardim" id="pYardim">
+    <div class="sayfa-baslik"><div class="logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></svg></div>
+      <div><h2>Yardım</h2><p>Tutanak bildirimi nasıl gönderilir?</p></div></div>
+    <div class="kart"><ol>
+      <li>Öğrenciyi adından ya da sınıfından arayıp seçin.</li>
+      <li>Olay tarihini ve yerini seçin; açıklamayı yazın.</li>
+      <li>Açıklamada öğrenci adı geçerse ad, soyad ve sınıf otomatik tamamlanır.</li>
+      <li>Yanınızdaki nöbetçi öğretmeni seçin; tutanakta imza yeri açılır.</li>
+      <li><b>Gönder</b>'e basın. Bildiriminiz müdür yardımcısına ulaşır.</li></ol>
+      <button type="button" class="ik" id="btnUygulama" style="margin-top:10px">Uygulamaya dön</button></div>
+  </div>
+</section>
+
+<section id="ekTamam" class="cerceve tamam gizli">
+  <div class="t">✔</div>
+  <h2 style="margin:6px 0">İletildi</h2>
+  <p>Bildiriminiz müdür yardımcısına ulaştı. Tutanak hazırlandığında imzanız için size iletilecektir.</p>
+  <button id="btnYeni" style="width:100%;margin-top:10px">Yeni bildirim</button>
+</section>
+</main>
+
+<script src="app_bag.js"></script>
+<script src="app_tutanak.js"></script>
+
+</body></html>

@@ -1,4 +1,4 @@
-// portal/web – app_isg.js – Sürüm 0.1.0 – 19.12.2026 – Hazırlayan: Mehmet Zakir
+// portal/web – app_isg.js – Sürüm 0.1.0 – 19.12.2026 – Hazırlayan: mindinanio
 // İSG kat denetim formu (isg.html). Bağlantı: isg.html#a=<anahtar>&u=<uç adresi>.
 // Parça (#…) sunucuya gitmez; okunduktan sonra adres çubuğundan silinir, oturum boyunca sessionStorage'da durur.
 

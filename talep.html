@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  portal/web – talep.html – Sürüm 0.1.0 – 08.12.2026 – Hazırlayan: Mehmet Zakir
+  portal/web – talep.html – Sürüm 0.1.0 – 08.12.2026 – Hazırlayan: mindinanio
   Öğretmen talep sayfası. ÜRETİLMİŞ DOSYA: elle değiştirmeyin; kaynak moduller/dp/ui/dp_talepEkrani.html,
   üreten araclar/portal_talep_kopyala.py. Sunucu çağrıları app_talep.js ile portal ucuna gider.
 -->
@@ -89,7 +89,7 @@
     <button class="dugme ikincil" id="temizle">Tümünü temizle</button>
   </div>
 </main>
-<footer>Okul Yönetim Sistemi – Mehmet Zakir</footer>
+<footer>Okul Yönetim Sistemi – mindinanio</footer>
 
 <script src="app_talep.js"></script>
 <script>
@@ -208,6 +208,10 @@
     $('yukleniyor').className = 'gizli';
     if (v.hata) { mesaj('hata', v.hata); return; }
     V = v;
+    Array.prototype.forEach.call($('aksam').options, function (o) {  // son saat okul ayarından (hep 7 değil)
+      var n = +o.value, ss = v.saatSayisi;
+      if (n) o.textContent = (n > 1 ? (ss - n + 1) + '-' : '') + ss + '. saat';
+    });
     $('okul').textContent = v.okul.okul; $('yil').textContent = v.okul.yil ? v.okul.yil + ' Eğitim-Öğretim Yılı' : '';
     $('ad').textContent = v.ad + ' (' + v.kod + ')';
     $('bilgi').textContent = (v.yuk ? 'Haftalık ' + v.yuk + ' saat' + (v.asama ? ' · Aşama ' + v.asama : '') : '') +

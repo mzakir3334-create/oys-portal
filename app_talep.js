@@ -1,4 +1,4 @@
-// portal/web – app_talep.js – Sürüm 0.1.0 – 08.12.2026 – Hazırlayan: Mehmet Zakir
+// portal/web – app_talep.js – Sürüm 0.1.0 – 08.12.2026 – Hazırlayan: mindinanio
 // Öğretmen talep sayfası (talep.html = paneldeki dp_talepEkrani.html'in kopyası; araclar/portal_talep_kopyala.py).
 // Bağlantı: talep.html#k=<kod>&a=<anahtar>&u=<uç adresi>. Parça (#…) sunucuya gitmez; okunduktan sonra adres
 // çubuğundan silinir, oturum boyunca sessionStorage'da durur. Sayfanın google.script.run çağrıları burada portal

@@ -1,4 +1,4 @@
-// portal/web – app_gezi.js – Sürüm 0.1.0 – 17.12.2026 – Hazırlayan: Mehmet Zakir
+// portal/web – app_gezi.js – Sürüm 0.1.0 – 17.12.2026 – Hazırlayan: mindinanio
 // Okul Aile Birliği öğrenci seçim sayfası (gezi.html). Bağlantı: gezi.html#a=<anahtar>&u=<uç adresi>.
 // Parça (#…) sunucuya gitmez; okunduktan sonra adres çubuğundan silinir, oturum boyunca sessionStorage'da durur.
 
