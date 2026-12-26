@@ -1,6 +1,7 @@
-// portal/web/ogretmen – app_anket.js – Sürüm 0.1.0 – 24.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – app_anket.js – Sürüm 0.2.0 – 26.12.2026 – Hazırlayan: mindinanio
 // Anketler (menüde Tutanak'ın altında): açık anketleri listeler, doldurur, gönderir. Sonuç uygulamada görünmez.
-// Telefonda yalnız anket kimliği ve doldurulup doldurulmadığı saklanır (menüdeki sayı); cevaplar saklanmaz.
+// Telefonda anket başlığı, son günü ve doldurulup doldurulmadığı saklanır (menüdeki sayı, ana ekran). 0.2.0: gönderilmemiş
+// cevap taslak olarak yalnız telefonda durur; gönderilince ya da 1 gün sonra silinir.
 
 var APP_ANK_DEPO = 'ogr_anket';
 var APP_ANK_HATA = {
@@ -8,7 +9,9 @@ var APP_ANK_HATA = {
   eksik: 'Bütün soruları yanıtla.', dolduruldu: 'Bu anketi zaten doldurdun.'
 };
 
-function app_ankBekleyen(veri) { return (veri || []).filter(function (a) { return !a.dolduruldu; }).length; }
+// bugun (yyyy-MM-dd) verilirse son günü geçen anket sayılmaz.
+function app_ankBekleyenler(veri, bugun) { return (veri || []).filter(function (a) { return !a.dolduruldu && !(bugun && a.sonGun && a.sonGun < bugun); }); }
+function app_ankBekleyen(veri, bugun) { return app_ankBekleyenler(veri, bugun).length; }
 
 // Yazı dışındaki her soru yanıtlanmış mı?
 function app_ankTamam(sorular, cevap) {
@@ -23,7 +26,7 @@ function app_anketKur(h) {
   var anketler = null, acikId = null, cevap = [], son = 0, mesgul = false, BASLIK = 'Anketler';
   var oku = function () { return app_bagOku(localStorage, APP_ANK_DEPO); };
   var sakla = function () {
-    app_bagYaz(localStorage, APP_ANK_DEPO, anketler.map(function (a) { return { id: a.id, dolduruldu: a.dolduruldu }; }));
+    app_bagYaz(localStorage, APP_ANK_DEPO, anketler.map(function (a) { return { id: a.id, baslik: a.baslik, sonGun: a.sonGun, dolduruldu: a.dolduruldu }; }));
   };
 
   function sor(bitti, zorla) {
@@ -60,6 +63,11 @@ function app_anketKur(h) {
     if (g) Array.prototype.forEach.call(g.querySelectorAll('textarea[data-soru]'), function (t) { cevap[Number(t.getAttribute('data-soru'))] = t.value; });
   }
 
+  function taslakYaz() { if (acikId) app_bagTaslakYaz(localStorage, 'anket:' + acikId, cevap); }
+  document.addEventListener('input', function (e) {
+    if (acikId && h.dtAcik() && e.target && e.target.matches && e.target.matches('textarea[data-soru]')) { yazilar(); taslakYaz(); }
+  });
+
   function formCiz() {
     var a = bul(acikId);
     if (!a) return listeCiz();
@@ -93,6 +101,7 @@ function app_anketKur(h) {
       if (k < 0) l.push(deger); else l.splice(k, 1);
       cevap[i] = l;
     } else cevap[i] = deger;
+    taslakYaz();
     formCiz();
   }
 
@@ -107,6 +116,7 @@ function app_anketKur(h) {
       mesgul = false;
       if (!y || !y.ok) { h.bildir((y && APP_ANK_HATA[y.hata]) || 'Gönderilemedi, biraz sonra yeniden dene.'); return; }
       a.dolduruldu = true;
+      app_bagTaslakYaz(localStorage, 'anket:' + a.id, null);
       if (!a.adsiz) a.cevap = giden;
       sakla();
       h.menuYenile();
@@ -118,7 +128,7 @@ function app_anketKur(h) {
     });
   }
 
-  return {
+  var donus = {
     menu: function () {
       if (!h.bag() || !h.bag().portal) return '';
       var n = app_ankBekleyen(oku());
@@ -126,21 +136,28 @@ function app_anketKur(h) {
         + (n ? '<span class="ekn" aria-label="' + n + ' anket bekliyor">' + n + '</span>' : '') + '</button>';
     },
     sor: function () { sor(h.menuYenile); },
+    bekleyenler: function (gun) { return app_ankBekleyenler(oku(), gun); },
     tikla: function (deger) {
       var k = deger.split(':')[0], p = deger.slice(k.length + 1);
       if (k === 'menu') {
         listeCiz();
         sor(function () { if (!acikId && h.dtAcik()) listeCiz(); }, true);
       }
+      if (k === 'git') { // ana ekrandan: sorular bellekte yoksa önce listeyi alır
+        if (bul(p)) k = 'ac';
+        else { listeCiz(); sor(function () { h.menuYenile(); if (!acikId && h.dtAcik()) { listeCiz(); donus.tikla('ac:' + p); } }, true); }
+      }
       if (k === 'ac') {
         var a = bul(p); if (!a) return;
-        acikId = p; cevap = a.cevap ? JSON.parse(JSON.stringify(a.cevap)) : [];
+        var t = app_bagTaslakOku(localStorage, 'anket:' + p);
+        acikId = p; cevap = t && t.length <= a.sorular.length ? t : a.cevap ? JSON.parse(JSON.stringify(a.cevap)) : [];
         formCiz();
       }
       if (k === 'sec') sec(Number(p.split(',')[0]), Number(p.split(',')[1]));
       if (k === 'gonder') gonder();
     }
   };
+  return donus;
 }
 
-if (typeof module !== 'undefined') module.exports = { app_ankBekleyen: app_ankBekleyen, app_ankTamam: app_ankTamam };
+if (typeof module !== 'undefined') module.exports = { app_ankBekleyen: app_ankBekleyen, app_ankBekleyenler: app_ankBekleyenler, app_ankTamam: app_ankTamam };

@@ -1,11 +1,11 @@
-// portal/web/ogretmen – app.js – Sürüm 0.28.0 – 25.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – app.js – Sürüm 0.30.0 – 26.12.2026 – Hazırlayan: mindinanio
 // Öğretmen uygulaması. Kaynak: 0.18.11; arayüz aynıdır, okul bağımsız yapıldı ve Ders talebi eklendi (0.19.0). 0.20.0: portal ucundan okuma, karekodla giriş. 0.22.0: Sınavlar (app_sinav.js). 0.24.0: Tutanak ayrı kod istemez, kişisel anahtarla açılır. 0.25.0: Veli bilgileri (app_veli.js). 0.27.0: ulaşılamıyor bildirimi, hatırlatma metni.
 // Öğretmen Ekranı — tasarım sürümü (Adım 6). Salt-okunur: sunucuya yalnız okuma isteği gider.
 // Dinamik içerik innerHTML'e yalnız esc() ile temizlenerek girer; bağlantılar yalnız https kabul edilir.
 (function () {
   'use strict';
   var A = window.OGR_AYAR;
-  var APP_SURUM = '0.28.0'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
+  var APP_SURUM = '0.30.0'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
   var K = { okul: 'ogr_okul', kod: 'ogr_kod', cihaz: 'ogr_cihaz', onb: 'ogr_onbellek', tema: 'ogr_tema', ac: 'ogr_ac', fs: 'ogr_fs', gizle: 'ogr_gizle', notlar: 'ogr_notlar', gorulen: 'ogr_gorulen', acilis: 'ogr_acilis', gun: 'ogr_gun', son: 'ogr_son', isl: 'ogr_islendi', basla: 'ogr_basla', okudum: 'ogr_okudum', taslak: 'ogr_taslak', ipucu: 'ogr_ipucu', kd: 'ogr_kd' };
   var MESAJ = {
     okul: 'Okul kodu hatalı. Tekrar dene.',
@@ -842,6 +842,10 @@
     var th = ortak(y, 'tatil'); if (th && Array.isArray(th.liste)) th.liste.forEach(function (h) { if (h && ISODT.test(h.bas || '')) out.push({ bas: h.bas, bit: h.bit || h.bas, k: 'tatil', ad: String(h.ad || 'Tatil'), alt: h.yarim ? 'Yarım gün' : 'Okul kapalı' }); });
     var gc = ortak(y, 'gecici'); if (gc && Array.isArray(gc.liste)) gc.liste.forEach(function (g) { (g.tarihler || []).forEach(function (t) { if (t && ISODT.test(t.bas || '')) out.push({ bas: t.bas, bit: t.bit || t.bas, k: /sınav/i.test(g.ad || '') ? 'sinav' : 'ozel', ad: String(g.ad || 'Geçici düzen'), alt: 'Kısa ders saatleri' }); }); });
     var bg = ortak(y, 'slayt:belirliGun'); if (bg && Array.isArray(bg.satirlar)) bg.satirlar.forEach(function (x) { if (x && x.ad && ISODT.test(x.bas || '')) out.push({ bas: x.bas, bit: x.bit || x.bas, k: 'ozel', ad: String(x.ad), alt: aralik(x.bas, x.bit) }); });
+    // 0.29.0: OYS'nin sınav yayını (Sınavlar); panelden gelen aynı sınav iki kez yazılmaz.
+    SINAV.olaylar().forEach(function (o) {
+      if (!out.some(function (p) { return p.k === 'sinav' && !p.hafta && !p.oys && p.bas === o.bas && p.x && p.x.ders === o.x.ders && (p.x.saat || '') === (o.x.saat || ''); })) { o.oys = true; out.push(o); }
+    });
     duyuruListe(y).forEach(function (d, i) { if (ISODT.test(d.tarih || '')) out.push({ bas: d.tarih, bit: d.bitis && d.bitis >= d.tarih ? d.bitis : d.tarih, k: 'etkinlik', ad: String(d.baslik), alt: (saatOk(d.saat) ? d.saat : '') || metinVeLink(String(d.metin || '')).metin.replace(/\s+/g, ' ').slice(0, 70), dt: 'du:' + i }); });
     out.sort(function (a, b) { return a.bas < b.bas ? -1 : a.bas > b.bas ? 1 : (a.k < b.k ? -1 : 1); });
     out.forEach(function (o, i) { o.i = i; });
@@ -1310,8 +1314,23 @@
   }
   // Bugün sınav varsa ana ekranın en üstünde tek satır
   function sinavSerit(C) {
-    var l = olaylar(C.y).filter(function (o) { return o.k === 'sinav' && !o.hafta && o.bas === C.gb.ds; }); if (!l.length) return '';
+    var l = olaylar(C.y).filter(function (o) { return o.k === 'sinav' && !o.hafta && !o.benim && o.bas === C.gb.ds; }); if (!l.length) return '';
     return l.map(function (o) { return '<button type="button" class="cvs snv" data-dt="' + esc(olayKodu(o)) + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h4"/></svg></span><span class="tx"><small>Bugün sınav' + (o.alt ? ' · ' + esc(o.alt) : '') + '</small><b>' + esc(o.ad) + '</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>'; }).join('');
+  }
+  // 0.29.0: bugünkü gözetmenlik; saati gelince dokunuş öğrenci listesini, öncesinde sınav takvimini açar.
+  function gozetmenSerit(C) {
+    return SINAV.bugun(C.gb.ds).map(function (s) {
+      return '<button type="button" class="cvs snv" data-sinav="ac:' + esc(s.id) + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM14 3v5h5M9 14l2 2 4-4"/></svg></span><span class="tx"><small>Bugün gözetmensin' + (s.bas ? ' · ' + esc(s.bas) : '') + '</small><b>' + esc(s.saat + '. ders, ' + s.sube + ' ' + s.ders) + '</b></span><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></button>';
+    }).join('');
+  }
+  // 0.29.0: Bekleyen işlerin – bildirimi eksik kalan sınavlar ve doldurulmamış anketler; iş yoksa görünmez.
+  function sBekleyen(C) {
+    var l = SINAV.geciken(C.gb.ds).map(function (s) { return ['data-sinav="ac:' + esc(s.id) + '"', s.sube + ' ' + s.ders + ' sınavı', gunAy(s.tarih) + ' · girmeyen öğrencileri bildirmedin', 'Bildir']; })
+      .concat(ANKET.bekleyenler(C.gb.ds).map(function (a) { return ['data-anket="git:' + esc(a.id) + '"', a.baslik || 'Anket', 'Anket' + (a.sonGun ? ' · son gün ' + gunAy(a.sonGun) : ''), 'Doldur']; }));
+    if (!l.length) return '';
+    return '<div class="sec" data-k="isler">' + secH('Bekleyen işlerin', l.length + ' iş') + '<div class="rows">' + l.map(function (x) {
+      return '<div class="rw" role="button" tabindex="0" style="cursor:pointer" ' + x[0] + '><div class="a"><b>' + esc(x[1]) + '</b><span class="s">' + esc(x[2]) + '</span></div><span class="ekd">' + x[3] + '</span></div>';
+    }).join('') + '</div></div>';
   }
   function sYaklasan(C) {
     if (!olaylar(C.y).length) return '';
@@ -1445,8 +1464,8 @@
     if (!y) return damga(C) + '<div class="empty"><b>' + (durum.yenileniyor ? 'Bilgiler getiriliyor' : 'Bilgiler alınamadı') + '</b>' + (durum.yenileniyor ? '' : 'İnternet bağlantısını kontrol edip yenile.') + '</div>';
     if (eskiMi(onbellek())) return damga(C) + '<div class="empty"><b>Bilgiler eski olduğu için gizlendi</b>Son güncelleme ' + (A.ESKI_GUN || 7) + ' günden önce. İnternete bağlanınca otomatik yenilenir.</div>';
     if (y.yayinDurumu !== 'acik') return damga(C) + '<div class="empty"><b>Yayın şu an kapalı</b>Okul yönetimi açtığında bilgiler burada görünecek.</div>';
-    var p = [dersiz(y) ? sAkis(C, 0, 'Okulun bugünü') : sGunum(C), sNobetci(C), sDoldurmaToplu(C), sDuyuru(C), sYaklasan(C), sPanoOzet(C)].join('');
-    return yeniProgNotu(C) + programBekNotu(C) + sinavSerit(C) + doldurmaSerit(C) + damga(C) + (p || '<div class="empty ei-zarf"><b>Bugün paylaşılan bir şey yok</b>Yeni bir duyuru ya da bilgi paylaşıldığında bu sayfada görünür.</div>');
+    var p = [sBekleyen(C), dersiz(y) ? sAkis(C, 0, 'Okulun bugünü') : sGunum(C), sNobetci(C), sDoldurmaToplu(C), sDuyuru(C), sYaklasan(C), sPanoOzet(C)].join('');
+    return yeniProgNotu(C) + programBekNotu(C) + gozetmenSerit(C) + sinavSerit(C) + doldurmaSerit(C) + damga(C) + (p || '<div class="empty ei-zarf"><b>Bugün paylaşılan bir şey yok</b>Yeni bir duyuru ya da bilgi paylaşıldığında bu sayfada görünür.</div>');
   }
   function yayinKapali(C) { return !C.y || eskiMi(onbellek()) || C.y.yayinDurumu !== 'acik'; }
 
@@ -2535,6 +2554,7 @@
   function bolgeAdi(e) {
     var t = (e.textContent || '').slice(0, 48).toLocaleLowerCase('tr'), k = e.getAttribute('data-k');
     if (k === 'dolt') return 'nobet';
+    if (k === 'isler') return 'pano';
     if (t.indexOf('okuldan duyurular') === 0) return 'neler';
     if (t.indexOf('belirli gün') === 0) return 'yaklasan';
     if (t.indexOf('haberler') === 0) return 'pano';
@@ -3215,13 +3235,23 @@
     var l = $('cek').querySelector('.clst'), k = l ? l.scrollTop : 0; $('cek').innerHTML = cekHTML(CTX || baglam());
     l = $('cek').querySelector('.clst'); if (l) l.scrollTop = k;
   }
+  // 0.29.0: bekleyen işler menü açılmadan da sorulur (en çok 15 dakikada bir; ucu yormasın). Veli ucuna yalnız menü satırı
+  // henüz bilinmiyorsa gidilir: telefon numaraları gereksiz yere indirilmez.
+  function islerSor() {
+    var b = A.BAG, s = okuJ('ogr_isler', 0), n = Date.now();
+    if (!b || !b.portal || navigator.onLine === false || (n >= s && n - s < 15 * 60000)) return;
+    yaz('ogr_isler', JSON.stringify(n));
+    SINAV.sor(); ANKET.sor(); talepSor();
+    if (app_bagOku(localStorage, APP_VELI_DEPO) === null) VELI.sor();
+  }
+  function islerYenile() { cekYenile(); if (!kilit && (TAB === 0 || TAB === 2)) sakinCiz(); }
   // ---- 0.22.0: Sınavlar – takvim ve sınava girmeyen bildirimi (app_sinav.js) ----
   var SINAV = app_sinavKur({ bag: function () { return A.BAG; }, dtGoster: dtGoster, dtAcik: function () { return DT.acik; },
-    govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir, menuYenile: cekYenile,
+    govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir, menuYenile: islerYenile,
     tarih: function (t) { return new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' }); } });
   // ---- 0.23.0: Anketler (app_anket.js) ----
   var ANKET = app_anketKur({ bag: function () { return A.BAG; }, dtGoster: dtGoster, dtAcik: function () { return DT.acik; },
-    govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir, menuYenile: cekYenile,
+    govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir, menuYenile: islerYenile,
     tarih: function (t) { return new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); } });
   // ---- 0.25.0: Veli bilgileri (app_veli.js) ----
   var VELI = app_veliKur({ bag: function () { return A.BAG; }, dtGoster: dtGoster, dtAcik: function () { return DT.acik; },
@@ -3237,10 +3267,11 @@
   }
 
   // ---- 0.19.0: okul bağlantısı yoksa (karekod okutulmadan açıldıysa) bağlantı istenir ----
-  function bagGoster() {
+  // gecersiz: karekodla giren öğretmenin girişi kapatılmış ya da yenilenmiş.
+  function bagGoster(gecersiz) {
     kilit = { adim: 'kapi', okul: '', deger: '', mesaj: '', mesgul: true };
     var kp = $('kap'); kp.className = 'lock kap on';
-    kp.innerHTML = '<div class="kw"><img src="' + esc(LOGO) + '" alt=""><h1>Okulunu bağla</h1><p class="sub">Okul yönetiminin verdiği karekodu telefonunun kamerasıyla okut ya da gönderdikleri bağlantıyı buraya yapıştır.</p>'
+    kp.innerHTML = '<div class="kw"><img src="' + esc(LOGO) + '" alt=""><h1>' + (gecersiz ? 'Yeni karekod iste' : 'Okulunu bağla') + '</h1><p class="sub">' + (gecersiz ? 'Bağlantın artık geçerli değil. Okul yönetiminden yeni karekod iste. ' : '') + 'Okul yönetiminin verdiği karekodu telefonunun kamerasıyla okut ya da gönderdikleri bağlantıyı buraya yapıştır.</p>'
       + '<textarea id="bagm" class="bagm" rows="3" aria-label="Okul bağlantısı" placeholder="Bağlantıyı yapıştır" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>'
       + '<div class="nerr" id="bagh" role="alert"></div><button type="button" class="fin" id="bagt">Bağlan</button></div>';
     $('bagt').onclick = function () {
@@ -3269,6 +3300,8 @@
     var tema = '<h4>Gece / gündüz</h4><div class="thseg" id="o_th">' + TEMA_SEG.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (th === x[0] ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + TEMA_IK[x[0]] + '</svg>' + x[1] + '</button>'; }).join('') + '</div>'
       + '<h4>Vurgu rengi</h4><div class="sw2" id="o_ac">' + renkler.map(function (r) { return '<button type="button" aria-label="' + esc(r[0] || 'altın') + '" data-v="' + r[0] + '"' + (ac === r[0] ? ' class="on"' : '') + ' style="background:' + r[1] + '"></button>'; }).join('') + '</div>'
       + '<h4>Yazı boyutu</h4><div class="opts fsz" id="o_fs">' + [['0.92', 'Küçük', 14], ['1', 'Normal', 17], ['1.12', 'Büyük', 21]].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (fs === x[0] ? ' class="on"' : '') + '><span style="font-size:' + x[2] + 'px">Aa</span><small>' + x[1] + '</small></button>'; }).join('') + '</div>'
+      // 0.30.0: isteğe bağlı telefon kilidi (app_kilit.js)
+      + '<h4>Güvenlik</h4><div class="tg' + (app_kilitOku(localStorage) ? ' on' : '') + '" data-klt="1" role="button" tabindex="0" aria-pressed="' + (app_kilitOku(localStorage) ? 'true' : 'false') + '"><span>Açılışta desen ya da PIN sor</span><i></i></div>'
       + '<h4>Şube renkleri</h4><div class="tg' + (kdAyar() ? ' on' : '') + '" data-kdtg="1" aria-pressed="' + (kdAyar() ? 'true' : 'false') + '"><span>Şubenin yanında kademe noktası</span><i></i></div><div class="kdlg"><span data-kd="5">5. sınıf</span><span data-kd="6">6. sınıf</span><span data-kd="7">7. sınıf</span><span data-kd="8">8. sınıf</span></div>'
       + '<h4>Ana ekranda günün dersleri</h4>' + gvSecim() + '<button type="button" class="gvtm" data-gvtm="1">Tamam</button>';
     var ana = '<h4>Açılış sayfası</h4>' + secenek('o_ap', oku(K.acilis) || '0', [['0', 'Ana ekran'], ['1', 'Programım'], ['1p', 'Program'], ['1n', 'Nöbet'], ['2', 'Takvim'], ['3', 'Pano'], ['son', 'Son baktığım']])
@@ -3310,12 +3343,17 @@
     if ((b = t.closest('#o_gv button'))) { yaz(K.gun, b.dataset.v); ayarAc(); render(); return; }
     if ((b = t.closest('#o_ap button'))) { yaz(K.acilis, b.dataset.v); ayarAc(); return; }
     if ((b = t.closest('#o_fs button'))) { yaz(K.fs, b.dataset.v); tercihUygula(); ayarAc(); setTimeout(tick, 50); return; }
+    if (t.closest('[data-klt]')) {
+      var acik = !!app_kilitOku(localStorage);
+      app_kilitEkran({ kip: acik ? 'dogrula' : 'kur', bitti: function () { if (acik) localStorage.removeItem(APP_KILIT_DEPO); ayarAc(); } });
+      return;
+    }
     if ((b = t.closest('[data-kdtg]'))) { if (kdAyar()) yaz(K.kd, '0'); else sil(K.kd); ayarAc(); render(); return; }
     if ((b = t.closest('.tg'))) { var k = b.dataset.k; GIZLE[k] = !GIZLE[k]; yaz(K.gizle, JSON.stringify(GIZLE)); b.classList.toggle('on', !GIZLE[k]); uygulaGizle(); return; }
     if (t.closest('#fin')) { kapat(); return; }
     if ((b = t.closest('#forget'))) {
       if (b.getAttribute('data-onay') !== '1') { b.setAttribute('data-onay', '1'); b.textContent = 'Emin misin? Tekrar dokun'; return; }
-      sil(K.okul); sil(K.kod); sil(K.onb); sil('ogr_jeton'); if (ANAHTARLI) { app_bagSil(localStorage); location.reload(); return; }
+      sil(K.okul); sil(K.kod); sil(K.onb); sil('ogr_jeton'); sil(APP_KILIT_DEPO); if (ANAHTARLI) { app_bagSil(localStorage); location.reload(); return; }
       kapat(); TAB = 0; PS = 0; PR = 0; kilitGoster('okul');
     }
   }
@@ -3563,10 +3601,11 @@
       if (j.ok && (j.yayinDurumu === 'acik' || j.yayinDurumu === 'durduruldu')) {
         var onceki = onbellek();
         if (!j.kisi && onceki && onceki.y && onceki.y.kisi) { j.kisi = onceki.y.kisi; j.okul = onceki.y.okul; }
-        yaz(K.onb, JSON.stringify({ t: Date.now(), y: j })); durum.ag = 'ok';
+        yaz(K.onb, JSON.stringify({ t: Date.now(), y: j })); durum.ag = 'ok'; islerSor();
       } else if (j.hata === 'giris') {
         sil(K.okul); sil(K.kod); sil(K.onb); sil('ogr_jeton');
         if (kim.kod && ANAHTARLI) return yenile(elle); // kod değişmiş olabilir, karekoddaki anahtar denenir
+        if (ANAHTARLI) return bagGoster(true);
         return kilitGoster('okul', '', MESAJ.gecersiz);
       } else if (j.hata === 'bekle') durum.ag = 'bekle'; else durum.ag = 'cevrimdisi';
       if (elle) render(); else sakinCiz();
@@ -3628,6 +3667,7 @@
 
   // ================= BAŞLAT =================
   tercihUygula(); kzIndeks();
+  app_bagTaslaklar(localStorage, Date.now()); // süresi geçen taslak açılışta silinir
   function basla() { if (kimlik()) { acilisUygula(); render(); yenile(false); setTimeout(kalicilikIste, 4000); } else kilitGoster('okul'); }
   if (A.UC) kapiGec(basla); else bagGoster();
   (function () { var s = document.getElementById('spl'); if (!s) return; var bekle = Math.max(0, 900 - (Date.now() - (window.__splT || Date.now()))); setTimeout(function () { s.classList.add('bit'); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700); }, bekle); })();

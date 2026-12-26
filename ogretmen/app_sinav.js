@@ -1,6 +1,7 @@
-// portal/web/ogretmen – app_sinav.js – Sürüm 0.1.0 – 24.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – app_sinav.js – Sürüm 0.2.0 – 26.12.2026 – Hazırlayan: mindinanio
 // Sınavlar (menüde Tutanak'ın altında): takvimi herkes görür; gözetmen sınav saati gelince girmeyenlere dokunur.
 // Öğrenci adları telefonda saklanmaz (yalnız bellekte); saklanan: takvim, kendi sınavları ve işaretlenen okul numaraları.
+// 0.2.0: sınavlar Takvim'de, bugünkü gözetmenlik ve bildirilmemiş sınav ana ekranda görünür.
 
 var APP_SINAV_DEPO = 'ogr_sinav', APP_SINAV_ISARET = 'ogr_sinav_isaret';
 var APP_SINAV_HATA = {
@@ -11,6 +12,36 @@ var APP_SINAV_HATA = {
 
 function app_sinavBasladi(s, simdi) {
   return new Date(s.tarih + 'T' + (s.bas || '00:00') + ':00').getTime() <= (simdi || Date.now());
+}
+
+function app_sinavTur(t) { return { yazili: 'Yazılı', uygulama: 'Uygulama' }[t] || String(t || ''); }
+
+// Uygulama takvimine gidecek kayıtlar. Gözetmeni olduğu sınav genel satırla birleşir, iki kez görünmez.
+function app_sinavOlaylar(veri) {
+  if (!veri || !veri.yayinda) return [];
+  var ayni = function (a, b) { return a.tarih === b.tarih && String(a.saat) === String(b.saat) && a.ders === b.ders; };
+  var kayit = function (s, ad, sinif, benim) {
+    return { bas: s.tarih, bit: s.tarih, k: 'sinav', ad: ad, benim: !!benim,
+      alt: [benim ? 'Gözetmensin: ' + benim.sube : '', s.bas, s.saat + '. ders', app_sinavTur(s.tur)].filter(Boolean).join(' · '),
+      x: { saat: s.bas, ders: s.ders, sinif: sinif } };
+  };
+  var takvim = veri.takvim || [], benim = veri.benim || [];
+  return takvim.map(function (s) {
+    var sinif = s.siniflar.join(', ') + '. sınıflar';
+    return kayit(s, s.ders + ' · ' + sinif, sinif, benim.filter(function (b) { return ayni(b, s); })[0]);
+  }).concat(benim.filter(function (b) { return !takvim.some(function (s) { return ayni(b, s); }); })
+    .map(function (b) { return kayit(b, b.ders + ' · ' + b.sube, b.sube, b); }));
+}
+
+// Bugün gözetmeni olduğu, bildirimi yapılmamış sınavlar (ana ekranın üst satırı).
+function app_sinavBugun(veri, bugun) {
+  return ((veri && veri.yayinda && veri.benim) || []).filter(function (s) { return s.tarih === bugun && !s.bildirim; });
+}
+
+// Son 7 günden bildirimi eksik kalanlar (Bekleyen işlerin); daha eskisi yalnız Sınavlar'da görünür.
+function app_sinavGeciken(veri, bugun) {
+  var ilk = new Date(new Date(bugun + 'T12:00:00Z').getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  return ((veri && veri.yayinda && veri.benim) || []).filter(function (s) { return s.tarih >= ilk && s.tarih < bugun && !s.bildirim; });
 }
 
 // Menüdeki sayı: saati gelmiş, henüz bildirilmemiş kendi sınavları.
@@ -51,7 +82,7 @@ function app_sinavKur(h) {
     var acik = benim && app_sinavBasladi(s), d = !benim ? '' : s.bildirim ? 'Bildirildi' : acik ? 'Listeyi aç' : 'Gözetmensin';
     var ad = benim ? s.sube + ' ' + s.ders : s.ders + ' · ' + s.siniflar.join(', ') + '. sınıflar';
     return '<div class="rw"' + (acik ? ' role="button" tabindex="0" data-sinav="ac:' + h.esc(s.id) + '" style="cursor:pointer"' : '')
-      + '><div class="a"><b>' + h.esc(ad) + '</b><span class="s">' + h.esc((s.bas ? s.bas + ' · ' : '') + s.saat + '. ders · ' + s.tur) + '</span></div>'
+      + '><div class="a"><b>' + h.esc(ad) + '</b><span class="s">' + h.esc((s.bas ? s.bas + ' · ' : '') + s.saat + '. ders · ' + app_sinavTur(s.tur)) + '</span></div>'
       + (d ? '<span class="ekd">' + d + '</span>' : '') + '</div>';
   }
 
@@ -134,6 +165,7 @@ function app_sinavKur(h) {
       yaz(APP_SINAV_DEPO, v);
       liste[s.id].forEach(function (o) { o.girmedi = nolar.indexOf(o.no) >= 0; });
       isaretYaz(s.id, null);
+      h.menuYenile();
       if (h.dtAcik()) takvimCiz();
       h.bildir(y.sayi ? y.sayi + ' öğrenci bildirildi.' : 'Herkes girdi olarak bildirildi.');
     }, function () {
@@ -151,6 +183,9 @@ function app_sinavKur(h) {
         + (n ? '<span class="ekn" aria-label="' + n + ' bildirim bekliyor">' + n + '</span>' : '') + '</button>';
     },
     sor: function () { sor(h.menuYenile); },
+    olaylar: function () { return app_sinavOlaylar(veri()); },
+    bugun: function (gun) { return app_sinavBugun(veri(), gun); },
+    geciken: function (gun) { return app_sinavGeciken(veri(), gun); },
     tikla: function (deger) {
       var k = deger.slice(0, deger.indexOf(':') < 0 ? deger.length : deger.indexOf(':')), p = deger.slice(k.length + 1);
       if (k === 'menu') {
@@ -171,5 +206,6 @@ function app_sinavKur(h) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { app_sinavBasladi: app_sinavBasladi, app_sinavBekleyen: app_sinavBekleyen, app_sinavSaklanacak: app_sinavSaklanacak };
+  module.exports = { app_sinavBasladi: app_sinavBasladi, app_sinavBekleyen: app_sinavBekleyen, app_sinavSaklanacak: app_sinavSaklanacak,
+    app_sinavOlaylar: app_sinavOlaylar, app_sinavBugun: app_sinavBugun, app_sinavGeciken: app_sinavGeciken, app_sinavTur: app_sinavTur };
 }

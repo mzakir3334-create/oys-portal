@@ -1304,3 +1304,11 @@ nav button{min-width:0}
 textarea.eks{cursor:text;resize:vertical}.ekp{display:flex;gap:8px}.ekp .eks{text-align:center;padding-left:0;padding-right:0}
 .ekd{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:10px;background:var(--goldsoft);color:var(--tx);white-space:nowrap}.fin:disabled{opacity:.45}
 a.ekd{text-decoration:none;padding:8px 10px}
+/* 0.30.0: telefon kilidi */
+#kilit{position:fixed;z-index:100000;align-items:center;overflow-y:auto}
+#kilit h1,#kilit p,#kilit .er,#kilit .cod,#kilit .kp{width:100%;max-width:340px}
+#kilit .geri{align-self:center;flex:none}
+#kilit .dsn{width:min(78vw,300px);height:min(78vw,300px);flex:none;touch-action:none;margin-top:6px}
+#kilit .dsn circle{fill:#fff;stroke:#B9C6DE;stroke-width:2}
+#kilit .dsn circle.sec{fill:var(--gold);stroke:var(--gold)}
+#kilit .dsn polyline{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
