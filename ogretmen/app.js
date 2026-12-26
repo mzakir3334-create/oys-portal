@@ -1,11 +1,11 @@
-// portal/web/ogretmen – app.js – Sürüm 0.30.0 – 26.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – app.js – Sürüm 0.31.0 – 26.12.2026 – Hazırlayan: mindinanio
 // Öğretmen uygulaması. Kaynak: 0.18.11; arayüz aynıdır, okul bağımsız yapıldı ve Ders talebi eklendi (0.19.0). 0.20.0: portal ucundan okuma, karekodla giriş. 0.22.0: Sınavlar (app_sinav.js). 0.24.0: Tutanak ayrı kod istemez, kişisel anahtarla açılır. 0.25.0: Veli bilgileri (app_veli.js). 0.27.0: ulaşılamıyor bildirimi, hatırlatma metni.
 // Öğretmen Ekranı — tasarım sürümü (Adım 6). Salt-okunur: sunucuya yalnız okuma isteği gider.
 // Dinamik içerik innerHTML'e yalnız esc() ile temizlenerek girer; bağlantılar yalnız https kabul edilir.
 (function () {
   'use strict';
   var A = window.OGR_AYAR;
-  var APP_SURUM = '0.30.0'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
+  var APP_SURUM = '0.31.0'; // bu dosyanın kendi sürümü; config.js'teki SURUM ile eşleşmezse eski dosya kalmıştır
   var K = { okul: 'ogr_okul', kod: 'ogr_kod', cihaz: 'ogr_cihaz', onb: 'ogr_onbellek', tema: 'ogr_tema', ac: 'ogr_ac', fs: 'ogr_fs', gizle: 'ogr_gizle', notlar: 'ogr_notlar', gorulen: 'ogr_gorulen', acilis: 'ogr_acilis', gun: 'ogr_gun', son: 'ogr_son', isl: 'ogr_islendi', basla: 'ogr_basla', okudum: 'ogr_okudum', taslak: 'ogr_taslak', ipucu: 'ogr_ipucu', kd: 'ogr_kd' };
   var MESAJ = {
     okul: 'Okul kodu hatalı. Tekrar dene.',
@@ -1327,6 +1327,7 @@
   function sBekleyen(C) {
     var l = SINAV.geciken(C.gb.ds).map(function (s) { return ['data-sinav="ac:' + esc(s.id) + '"', s.sube + ' ' + s.ders + ' sınavı', gunAy(s.tarih) + ' · girmeyen öğrencileri bildirmedin', 'Bildir']; })
       .concat(ANKET.bekleyenler(C.gb.ds).map(function (a) { return ['data-anket="git:' + esc(a.id) + '"', a.baslik || 'Anket', 'Anket' + (a.sonGun ? ' · son gün ' + gunAy(a.sonGun) : ''), 'Doldur']; }));
+    l = l.concat(KATDEN.bekleyenler(C.gb.ds).map(function (k) { return ['data-kat="menu"', k.kat + ' İSG kat denetimi', k.gecikti ? 'Süresi geçti, ayın 15’inde bitmeliydi' : 'Son gün ayın 15’i', 'Doldur']; }));
     if (!l.length) return '';
     return '<div class="sec" data-k="isler">' + secH('Bekleyen işlerin', l.length + ' iş') + '<div class="rows">' + l.map(function (x) {
       return '<div class="rw" role="button" tabindex="0" style="cursor:pointer" ' + x[0] + '><div class="a"><b>' + esc(x[1]) + '</b><span class="s">' + esc(x[2]) + '</span></div><span class="ekd">' + x[3] + '</span></div>';
@@ -2763,6 +2764,7 @@
     if ((b = t.closest('[data-sinav]'))) { var sd = b.getAttribute('data-sinav'); if (sd === 'menu') cekKapat(); SINAV.tikla(sd); return; }
     if ((b = t.closest('[data-anket]'))) { var ad = b.getAttribute('data-anket'); if (ad === 'menu') cekKapat(); ANKET.tikla(ad); return; }
     if ((b = t.closest('[data-egitim]'))) { var ed = b.getAttribute('data-egitim'); if (ed === 'menu') cekKapat(); EGITIM.tikla(ed); return; }
+    if ((b = t.closest('[data-kat]'))) { var kd = b.getAttribute('data-kat'); if (kd === 'menu') cekKapat(); KATDEN.tikla(kd); return; }
     if ((b = t.closest('[data-veli]'))) { var vad = b.getAttribute('data-veli'); if (vad === 'menu') cekKapat(); VELI.tikla(vad); return; }
     if (t.closest('[data-gvtm]')) { TAB = 0; PS = 0; PR = 0; WK = 0; $('scr').scrollTop = 0; render(); setTimeout(function () { var e = document.querySelector('[data-k=akis]'); if (e && e.scrollIntoView) e.scrollIntoView(true); }, 60); return; }
     if (t.closest('#tb')) { temaDegis(); return; }
@@ -3181,7 +3183,7 @@
     var kis = it('gor', 'Görevlerim', 4, 0, gv) + it('not', 'Notlarım', 1, 3);
     var tutBtn = '<button type="button" data-tut="1"><svg viewBox="0 0 24 24">' + IK.tut + '</svg>Tutanak</button>';
     var talepBtn = talepAcikMi() ? '<button type="button" data-talep="1"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>Ders talebi</button>' : '';
-    var okl = '<div class="cgr">OKUL</div>' + (okOk ? it('prg', 'Şube programları', 4, 2) + it('hes', 'Öğretmenler', 4, 3) : '') + it('sub', 'Şube öğretmenleri', 4, 4, !!subeVeri(y)) + tutBtn + SINAV.menu() + ANKET.menu() + EGITIM.menu() + VELI.menu() + talepBtn;
+    var okl = '<div class="cgr">OKUL</div>' + (okOk ? it('prg', 'Şube programları', 4, 2) + it('hes', 'Öğretmenler', 4, 3) : '') + it('sub', 'Şube öğretmenleri', 4, 4, !!subeVeri(y)) + tutBtn + SINAV.menu() + ANKET.menu() + EGITIM.menu() + KATDEN.menu() + VELI.menu() + talepBtn;
     return '<div class="cpr"><div class="av">' + esc(ilkHarfler(ad)) + '</div><b>' + esc(ad || 'Öğretmen') + '</b><span>' + esc((kim && kim.brans) || (y && y.okul) || '') + '</span></div>'
       + '<div class="clst"><div class="cgr">GÜNLÜK</div>' + gun + '<div class="cgr">KİŞİSEL</div>' + kis + okl + '<div class="cbt">' + it('ayr', 'Ayarlar', 4, 1) + it('hes', 'Hesap', 4, 1, true, 'hesap') + '</div></div>';
   }
@@ -3215,7 +3217,7 @@
     try { w = window.open(u, '_blank'); } catch (e) {}
     if (w) { try { w.opener = null; } catch (e2) {} } else { tutBildir('Sayfa açılamadı. Açılır pencere engelini kontrol et.'); }
   }
-  function cekAc() { ipucuKapat(); var C = CTX || baglam(); $('cek').innerHTML = cekHTML(C); $('cek').classList.add('on'); $('cov').classList.add('on'); talepSor(); SINAV.sor(); ANKET.sor(); VELI.sor(); }
+  function cekAc() { ipucuKapat(); var C = CTX || baglam(); $('cek').innerHTML = cekHTML(C); $('cek').classList.add('on'); $('cov').classList.add('on'); talepSor(); SINAV.sor(); ANKET.sor(); KATDEN.sor(); VELI.sor(); }
   function cekKapat() { $('cek').classList.remove('on'); $('cov').classList.remove('on'); }
   (function () {
     var x0 = 0, y0 = 0, ce = $('cek');
@@ -3241,7 +3243,7 @@
     var b = A.BAG, s = okuJ('ogr_isler', 0), n = Date.now();
     if (!b || !b.portal || navigator.onLine === false || (n >= s && n - s < 15 * 60000)) return;
     yaz('ogr_isler', JSON.stringify(n));
-    SINAV.sor(); ANKET.sor(); talepSor();
+    SINAV.sor(); ANKET.sor(); KATDEN.sor(); talepSor();
     if (app_bagOku(localStorage, APP_VELI_DEPO) === null) VELI.sor();
   }
   function islerYenile() { cekYenile(); if (!kilit && (TAB === 0 || TAB === 2)) sakinCiz(); }
@@ -3259,6 +3261,9 @@
   // ---- 0.28.0: İSG eğitimlerim (app_egitim.js) ----
   var EGITIM = app_egitimKur({ bag: function () { return A.BAG; }, dtGoster: dtGoster, dtAcik: function () { return DT.acik; },
     govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir });
+  // ---- 0.31.0: İSG kat denetimi – yalnız kat sorumlusu öğretmende (app_kat.js) ----
+  var KATDEN = app_katKur({ bag: function () { return A.BAG; }, dtGoster: dtGoster, dtAcik: function () { return DT.acik; },
+    govde: function () { return DT.acik ? $('dt').querySelector('.db') : null; }, esc: esc, bildir: tutBildir, menuYenile: islerYenile });
   function talepAc() {
     cekKapat();
     if (navigator.onLine === false) { tutBildir('Ders talebi için internet bağlantısı gerekir.'); return; }

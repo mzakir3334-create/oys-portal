@@ -1,4 +1,4 @@
-// portal/web/ogretmen – config.js – Sürüm 0.30.0 – 26.12.2026 – Hazırlayan: mindinanio
+// portal/web/ogretmen – config.js – Sürüm 0.31.0 – 26.12.2026 – Hazırlayan: mindinanio
 // Okul bilgisi içermez: uç, idarenin verdiği bağlantıdan gelir (app_bag.js).
 (function () {
   var ios = window.OGR_KLV ? OGR_KLV.ios() : /iPhone|iPad|iPod/.test(navigator.userAgent), depo;
@@ -12,7 +12,7 @@
     UC: b ? b.uc : '',
     BAG: b,
     YER: b && b.yer,
-    SURUM: '0.30.0',
+    SURUM: '0.31.0',
     ESKI_GUN: 7,           // bu kadar günden eskiyse gizlenir
     ESKI_SAAT: 12,        // önbellekteki bilgi bu süreden eskiyse uyarıyla gösterilir
     YENILE_DK: 5          // uygulama açık ve görünürken kaç dakikada bir yeniler
